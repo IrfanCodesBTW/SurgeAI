@@ -1,4 +1,4 @@
-.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down
+.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down smoke reset-state
 
 setup:
 	uv sync --project backend --locked
@@ -48,3 +48,9 @@ deploy:
 
 deploy-down:
 	docker compose down
+
+smoke:
+	BASE_URL=$${BASE_URL:-http://127.0.0.1:8000} sh scripts/smoke.sh
+
+reset-state:
+	rm -f data/surgeai.sqlite data/surgeai.sqlite-wal data/surgeai.sqlite-shm

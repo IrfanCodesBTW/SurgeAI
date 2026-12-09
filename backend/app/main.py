@@ -37,15 +37,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             worker.stop()
             worker.join(timeout=2)
 
-    app = FastAPI(title="Surge AI", version="0.2.0", lifespan=lifespan)
+    production = settings.production
+    app = FastAPI(
+        title="Surge AI",
+        version="0.2.0",
+        lifespan=lifespan,
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
+    )
     app.state.store = store
     app.state.engine = engine
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+        allow_origins=settings.allowed_origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "Idempotency-Key", "Last-Event-ID"],
     )
+
+    @app.middleware("http")
+    async def production_headers(request: Request, call_next: Any) -> Any:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+        )
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data: blob:; "
+            "style-src 'self' 'unsafe-inline'; script-src 'self'; "
+            "connect-src 'self'; font-src 'self'; worker-src 'self' blob:; "
+            "frame-ancestors 'none'; base-uri 'self'",
+        )
+        path = request.url.path
+        if path.startswith("/assets/"):
+            response.headers.setdefault(
+                "Cache-Control", "public, max-age=31536000, immutable"
+            )
+        elif path == "/" or path.endswith(".html"):
+            response.headers.setdefault("Cache-Control", "no-cache")
+        return response
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, error: ApiError) -> JSONResponse:

@@ -82,6 +82,26 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "surgeai"}
 
+    @router.get("/readyz")
+    def readyz() -> dict[str, Any]:
+        try:
+            with store.connect() as connection:
+                connection.execute("SELECT 1").fetchone()
+        except Exception as error:  # pragma: no cover - defensive readiness path
+            raise ApiError(
+                "NOT_READY", "The state database is not reachable.", status=503
+            ) from error
+        modes = engine.available_modes()
+        if not modes:
+            raise ApiError("NOT_READY", "No run mode is available.", status=503)
+        return {
+            "status": "ready",
+            "service": "surgeai",
+            "database": "ok",
+            "modes": modes,
+            "bound_graph": engine.settings.bound_graph,
+        }
+
     @router.get("/state")
     def state() -> dict[str, Any]:
         return engine.snapshot_projection(engine.get_state())
