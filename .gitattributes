@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.sqlite binary
+*.jsonl text eol=lf
+*.graphml text eol=lf
+*.geojson text eol=lf
+
+package-lock.json linguist-generated=true
+uv.lock linguist-generated=true
+
+data/replay/S2.jsonl linguist-generated=true
