@@ -1,1 +1,1 @@
-"""ReliefSwarm backend package."""
+"""Surge AI backend package."""

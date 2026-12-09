@@ -39,12 +39,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build the production image
-        run: docker build -t reliefswarm:ci .
+        run: docker build -t surge-ai:ci .
       - name: Smoke-test the packaged service
         run: |
-          docker run -d --name reliefswarm -p 8000:8000 \
+          docker run -d --name surge-ai -p 8000:8000 \
             -e GROQ_API_KEY= -e COMMAND_CODE_API_KEY= -e GOOGLE_API_KEY= \
-            reliefswarm:ci
+            surge-ai:ci
           for _ in $(seq 1 45); do
             if curl -fsS http://127.0.0.1:8000/healthz; then break; fi
             sleep 2
@@ -53,4 +53,4 @@ jobs:
           curl -fsS http://127.0.0.1:8000/ | grep -qi "<!doctype html"
       - name: Container logs
         if: always()
-        run: docker logs reliefswarm
+        run: docker logs surge-ai

@@ -1,6 +1,6 @@
 # Assumptions and source review
 
-The accepted [build brief](../ReliefSwarm%20Build%20Brief.md) resolves the original prompt's model choices. The [research and API review](../ReliefSwarm%20Research%20and%20API%20Requirements.md) explains why the demo distinguishes forecast, hazard, and closure. The figures below are demo configuration unless otherwise attributed.
+The accepted [build brief](../Surge%20AI%20Build%20Brief.md) resolves the original prompt's model choices. The [research and API review](../Surge%20AI%20Research%20and%20API%20Requirements.md) explains why the demo distinguishes forecast, hazard, and closure. The figures below are demo configuration unless otherwise attributed.
 
 | ID | Assumption or decision | Why | Impact if wrong | Change and verification |
 | --- | --- | --- | --- | --- |

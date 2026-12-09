@@ -2,7 +2,7 @@
 
 ## Evidence and scope
 
-Can the same inspectable inputs reproduce the decisions, even if a provider is offline? The [master prompt](../MASTER_PROMPT.md) requires five scenarios, and the [research note](../ReliefSwarm%20Research%20and%20API%20Requirements.md) shows why forecast, route risk and closures must stay separate. Use a small fixed graph for hand calculations and acceptance tests. The judged dashboard uses the cached Hyderabad graph. During Phase 1, bind the demo to a bridge and alternate route in that graph and record their edge IDs and expected ETAs. The exact figures below apply to the synthetic acceptance fixture. The dashboard may promise those same figures only after its route costs are verified in the bound scenario.
+Can the same inspectable inputs reproduce the decisions, even if a provider is offline? The [master prompt](../MASTER_PROMPT.md) requires five scenarios, and the [research note](../Surge%20AI%20Research%20and%20API%20Requirements.md) shows why forecast, route risk and closures must stay separate. Use a small fixed graph for hand calculations and acceptance tests. The judged dashboard uses the cached Hyderabad graph. During Phase 1, bind the demo to a bridge and alternate route in that graph and record their edge IDs and expected ETAs. The exact figures below apply to the synthetic acceptance fixture. The dashboard may promise those same figures only after its route costs are verified in the bound scenario.
 
 All supply, camp, vehicle, closure and local risk fixtures here are simulated. The assigned remote models provide explanations only. A captured weather observation and a scenario closure have distinct provenance.
 

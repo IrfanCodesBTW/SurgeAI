@@ -9,8 +9,8 @@ To reproduce the normalized cache without network access, pass the recorded capt
 ```sh
 python3 backend/app/tools/weather_fixture.py data/weather/open_meteo_musi_raw.json \
   "$(python3 -c 'import json; print(json.load(open("data/weather/provenance.json"))["retrieved_at"])')" \
-  /tmp/reliefswarm-musi-weather.json
-cmp data/weather/musi_hourly.json /tmp/reliefswarm-musi-weather.json
+  /tmp/surgeai-musi-weather.json
+cmp data/weather/musi_hourly.json /tmp/surgeai-musi-weather.json
 ```
 
 Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The normalization adds metadata and changes field names. Display the provider credit and licence link alongside weather data. [Source documentation](https://open-meteo.com/en/docs)

@@ -28,7 +28,7 @@ THRESHOLD_PAISE = 5_000_000
 
 
 def stable_id(run_id: str, alias: str) -> str:
-    return str(uuid5(NAMESPACE_URL, f"reliefswarm:{run_id}:{alias}"))
+    return str(uuid5(NAMESPACE_URL, f"surgeai:{run_id}:{alias}"))
 
 
 def _items(**values: int) -> dict[str, int]:
@@ -204,7 +204,7 @@ def _run(run_id: str, scenario_id: str, mode: str, seed: int) -> Run:
         scenario_id=scenario_id,
         mode=mode,  # type: ignore[arg-type]
         seed=seed,
-        graph_id="reliefswarm-synthetic-v1",
+        graph_id="surgeai-synthetic-v1",
         sim_time_ms=0,
         speed=1,
         status="paused",

@@ -26,14 +26,14 @@ Stop it with:
 make deploy-down
 ```
 
-The SQLite database is persisted in `./data-state/reliefswarm.sqlite`. It is ignored by Git; bundled graph, weather, seed, and replay files remain read-only image inputs.
+The SQLite database is persisted in `./data-state/surgeai.sqlite`. It is ignored by Git; bundled graph, weather, seed, and replay files remain read-only image inputs.
 
 ## Manual Docker commands
 
 ```sh
 docker compose build
 docker compose up -d
-docker compose logs -f reliefswarm
+docker compose logs -f surge-ai
 ```
 
 Environment values:

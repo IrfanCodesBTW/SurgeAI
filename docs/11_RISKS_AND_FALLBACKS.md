@@ -2,7 +2,7 @@
 
 ## Evidence and review method
 
-This register checks the master prompt's assumptions about providers, live weather, offline rendering, and deterministic execution against the [research and API requirements](../ReliefSwarm%20Research%20and%20API%20Requirements.md). Provider compatibility, real venue connectivity, and timing remain open until checked. Estimates below are planning judgments, with probability expressed as Low, Medium, or High and impact as Moderate, High, or Critical. Confirm each mitigation with the listed phase or test.
+This register checks the master prompt's assumptions about providers, live weather, offline rendering, and deterministic execution against the [research and API requirements](../Surge%20AI%20Research%20and%20API%20Requirements.md). Provider compatibility, real venue connectivity, and timing remain open until checked. Estimates below are planning judgments, with probability expressed as Low, Medium, or High and impact as Moderate, High, or Critical. Confirm each mitigation with the listed phase or test.
 
 ## Risk register
 
@@ -29,4 +29,4 @@ This register checks the master prompt's assumptions about providers, live weath
 
 ## Cross-checks
 
-Planned tests are in [test plan](08_TEST_PLAN.md), credential requirements in [research and API requirements](../ReliefSwarm%20Research%20and%20API%20Requirements.md#apis-and-credentials), and owner handoffs in [build plan](10_BUILD_PLAN.md). [Demo script](12_DEMO_SCRIPT.md) gives the audience-facing recovery sequence. Update the register after each relevant failure test, and recheck P8.2 and P9.2 before submission.
+Planned tests are in [test plan](08_TEST_PLAN.md), credential requirements in [research and API requirements](../Surge%20AI%20Research%20and%20API%20Requirements.md#apis-and-credentials), and owner handoffs in [build plan](10_BUILD_PLAN.md). [Demo script](12_DEMO_SCRIPT.md) gives the audience-facing recovery sequence. Update the register after each relevant failure test, and recheck P8.2 and P9.2 before submission.

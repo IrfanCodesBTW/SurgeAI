@@ -1,1 +1,1 @@
-"""ReliefSwarm command runtime and simulation orchestration."""
+"""Surge AI command runtime and simulation orchestration."""

@@ -2,7 +2,7 @@
 
 ## Project summary
 
-ReliefSwarm is a browser-based emergency logistics demonstrator. In a simulated flood around the Musi corridor, it monitors weather context and simulated vehicles, sources supplies for camps, validates routes on real keyed road topology, and replans after a directed bridge closure. Five role agents produce typed decisions; the feed shows the exact live provider, automatic secondary provider, deterministic rule, fallback, or replay provenance. High-value orders require a human decision before dispatch.
+Surge AI is a browser-based emergency logistics demonstrator. In a simulated flood around the Musi corridor, it monitors weather context and simulated vehicles, sources supplies for camps, validates routes on real keyed road topology, and replans after a directed bridge closure. Five role agents produce typed decisions; the feed shows the exact live provider, automatic secondary provider, deterministic rule, fallback, or replay provenance. High-value orders require a human decision before dispatch.
 
 ## Verified delivery
 
@@ -53,7 +53,7 @@ Never put credentials in Vite variables or commit `.env`. Offline simulation and
 - [Gemini verification](screenshots/s2-gemini-verification.json)
 - [Phase reports](reports)
 - [Provider override](14_PROVIDER_OVERRIDE.md)
-- Repository: `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`
+- Repository: `https://github.com/IrfanCodesBTW/SurgeAI.git`
 - Release candidate: latest commit on `main`
 - GitHub Actions: clean-checkout CI passed in 43 seconds
 

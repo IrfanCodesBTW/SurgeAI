@@ -33,11 +33,11 @@ class Settings(BaseSettings):
     command_code_model: str = COMMAND_CODE_MODEL
     google_api_key: SecretStr | None = None
     gemini_model: str = "gemini-2.5-flash"
-    reliefswarm_mode: RunMode = "offline_sim"
+    surgeai_mode: RunMode = "offline_sim"
     approval_threshold_paise: Annotated[int, Field(ge=0)] = 5_000_000
     replan_debounce_sim_ms: Annotated[int, Field(ge=0)] = 1_000
     replan_min_gain: Annotated[float, Field(ge=0, le=1)] = 0.05
     replay: bool = False
     bound_graph: bool = True
-    database_path: Path = PROJECT_ROOT / "data" / "reliefswarm.sqlite"
+    database_path: Path = PROJECT_ROOT / "data" / "surgeai.sqlite"
     frontend_dist: Path | None = None

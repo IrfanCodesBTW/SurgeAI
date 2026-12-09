@@ -1,14 +1,14 @@
 services:
-  reliefswarm:
+  surge-ai:
     build:
       context: .
-    image: reliefswarm:local
+    image: surge-ai:local
     ports:
       - "8000:8000"
     env_file:
       - .env
     environment:
-      DATABASE_PATH: /app/state/reliefswarm.sqlite
+      DATABASE_PATH: /app/state/surgeai.sqlite
       FRONTEND_DIST: /app/frontend/dist
       BOUND_GRAPH: "true"
     volumes:

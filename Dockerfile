@@ -9,7 +9,7 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FRONTEND_DIST=/app/frontend/dist \
-    DATABASE_PATH=/app/state/reliefswarm.sqlite \
+    DATABASE_PATH=/app/state/surgeai.sqlite \
     BOUND_GRAPH=true
 WORKDIR /app
 COPY README.md ./

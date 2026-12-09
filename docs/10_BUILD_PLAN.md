@@ -2,7 +2,7 @@
 
 ## Evidence and sequencing
 
-The [build brief](../ReliefSwarm%20Build%20Brief.md) accepts two live providers and a separate offline rehearsal. The [API research](../ReliefSwarm%20Research%20and%20API%20Requirements.md#apis-and-credentials) documents provider URLs and the SDK adapter, while successful authenticated calls and the exact model IDs still need verification on the target environment. Test those first after the existing `GO` checkpoint so provider issues surface before the orchestration and UI depend on them. Start with deterministic graph and inventory tools because both live modes and offline simulation need the same reliable state changes.
+The [build brief](../Surge%20AI%20Build%20Brief.md) accepts two live providers and a separate offline rehearsal. The [API research](../Surge%20AI%20Research%20and%20API%20Requirements.md#apis-and-credentials) documents provider URLs and the SDK adapter, while successful authenticated calls and the exact model IDs still need verification on the target environment. Test those first after the existing `GO` checkpoint so provider issues surface before the orchestration and UI depend on them. Start with deterministic graph and inventory tools because both live modes and offline simulation need the same reliable state changes.
 
 The tasks below use requirement IDs from [the PRD](01_PRD.md). The [test plan](08_TEST_PLAN.md) supplies measurable assertions, and [the demo script](12_DEMO_SCRIPT.md) proves the user-visible behavior. Each phase has one integration owner and a written exit. Day estimates refer to focused work and exclude organizer response time or account setup outside the team.
 

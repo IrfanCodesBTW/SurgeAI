@@ -13,7 +13,7 @@ Use S2 **Flood the bridge** for the main story. Demonstrate that the five specia
 
 | Wall time | Exact action and screen | Presenter words |
 | --- | --- | --- |
-| 0:00–0:23 | Select **S2 Flood the bridge**, choose **Live DeepSeek**, click **Start**, and show the weather chip and map legend. Point to supplier inventory, camp demand, and truck marker. | “ReliefSwarm coordinates simulated emergency deliveries on a real Hyderabad road network. We show the source of the weather, the available stock, and the truck position in one view.” |
+| 0:00–0:23 | Select **S2 Flood the bridge**, choose **Live DeepSeek**, click **Start**, and show the weather chip and map legend. Point to supplier inventory, camp demand, and truck marker. | “Surge AI coordinates simulated emergency deliveries on a real Hyderabad road network. We show the source of the weather, the available stock, and the truck position in one view.” |
 | 0:23–0:48 | Click **Play**, keep 1×, and wait for the junction milestone to pause. Select the bridge edge on the map or with the road picker. Confirm the active route crosses that edge. | “The supplier has the requested water, and the truck is approaching this bridge. The scenario pauses just before it crosses so we can introduce a closure at the same point in every run.” |
 | 0:48–1:15 | Click **Flood this road**. Show the blocked edge and replacement route. Open **Why?** on the route decision when its live model response appears. Point to the source badge. | “The hazard agent records the closure. The route engine excludes that exact road, and the dispatcher commits a valid detour. This explanation is from a live DeepSeek response through Command Code.” |
 | 1:15–1:33 | Point to the same-snapshot scorecard. Show the old plan labeled **Infeasible**, its ETA unavailable, and the replacement's projected coverage. Click **Play** and then **5×** if required to reach delivery. | “The previous plan cannot deliver on the blocked road. The new route restores projected coverage. Delivered quantity changes when the truck actually arrives.” |
@@ -60,5 +60,5 @@ Run the lead mode requested by the judges. Keep the second live configuration av
 ## Evidence and checks
 
 - The build brief requires live DeepSeek and live Gemini. A badge alone does not pass rehearsal. The selected model must actually return a validated result in its run.
-- Use a simulated closure because forecast data cannot identify the exact blocked edge. Assert that the old and new scorecard use equal inputs from the same post-closure snapshot. [Research findings](../ReliefSwarm%20Research%20and%20API%20Requirements.md)
+- Use a simulated closure because forecast data cannot identify the exact blocked edge. Assert that the old and new scorecard use equal inputs from the same post-closure snapshot. [Research findings](../Surge%20AI%20Research%20and%20API%20Requirements.md)
 - Rehearse timing and placements using [dashboard behavior](07_UI_SPEC.md), the graph binding in [scenarios](06_SCENARIOS.md), and the [test plan](08_TEST_PLAN.md).

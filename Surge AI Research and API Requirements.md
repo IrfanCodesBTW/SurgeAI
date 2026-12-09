@@ -1,4 +1,4 @@
-# ReliefSwarm research and API requirements
+# Surge AI research and API requirements
 
 Research checked on December 9, 2026. This planning note records what to reuse, what it changes in the master prompt, and what needs verification during the build.
 

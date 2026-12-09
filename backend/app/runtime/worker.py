@@ -10,7 +10,7 @@ from app.runtime.engine import Engine
 
 class SimulationWorker(threading.Thread):
     def __init__(self, engine: Engine) -> None:
-        super().__init__(name="reliefswarm-simulation", daemon=True)
+        super().__init__(name="surgeai-simulation", daemon=True)
         self.engine = engine
         self._stop_event = threading.Event()
         self._last_tick: dict[str, float] = {}

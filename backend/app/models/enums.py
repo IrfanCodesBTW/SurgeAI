@@ -1,4 +1,4 @@
-"""Shared enums for the ReliefSwarm domain and wire contracts."""
+"""Shared enums for the Surge AI domain and wire contracts."""
 
 from typing import Literal, TypeAlias
 

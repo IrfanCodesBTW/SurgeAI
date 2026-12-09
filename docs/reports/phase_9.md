@@ -2,7 +2,7 @@
 
 ## Delivered
 
-- Pushed `main` and `phase1/scaffolding-data` to `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`.
+- Pushed `main` and `phase1/scaffolding-data` to `https://github.com/IrfanCodesBTW/SurgeAI.git`.
 - Release candidate: latest commit on `main`.
 - Clean GitHub Actions checkout completed `make setup` and `make check` successfully in 43 seconds.
 - CI also validated the committed S2 recording hash and event count.

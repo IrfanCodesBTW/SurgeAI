@@ -1,5 +1,5 @@
 [project]
-name = "reliefswarm"
+name = "surge-ai"
 version = "0.1.0"
 description = "Flood relief coordination demo"
 readme = "../README.md"

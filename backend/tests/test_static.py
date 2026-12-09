@@ -9,9 +9,9 @@ from app.main import create_app
 def test_compiled_frontend_is_served_same_origin(tmp_path: Path) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()
-    (dist / "index.html").write_text("<!doctype html><title>ReliefSwarm</title>")
+    (dist / "index.html").write_text("<!doctype html><title>Surge AI</title>")
     (dist / "assets").mkdir()
-    (dist / "assets" / "app.js").write_text("console.log('reliefswarm');")
+    (dist / "assets" / "app.js").write_text("console.log('surgeai');")
 
     settings = Settings(
         database_path=tmp_path / "static.sqlite",
@@ -24,11 +24,11 @@ def test_compiled_frontend_is_served_same_origin(tmp_path: Path) -> None:
     with TestClient(create_app(settings)) as client:
         index = client.get("/")
         assert index.status_code == 200
-        assert "ReliefSwarm" in index.text
+        assert "Surge AI" in index.text
 
         asset = client.get("/assets/app.js")
         assert asset.status_code == 200
-        assert "reliefswarm" in asset.text
+        assert "surgeai" in asset.text
 
         health = client.get("/healthz")
         assert health.status_code == 200

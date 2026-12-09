@@ -1,6 +1,6 @@
-# ReliefSwarm build brief
+# Surge AI build brief
 
-ReliefSwarm is a college demo for coordinating flood relief in a small area near Hyderabad. Its central demo starts with a truck making a delivery. When the presenter floods a road, five agents coordinate a route change, explain their decisions, and update the scorecard.
+Surge AI is a college demo for coordinating flood relief in a small area near Hyderabad. Its central demo starts with a truck making a delivery. When the presenter floods a road, five agents coordinate a route change, explain their decisions, and update the scorecard.
 
 ## In scope
 
@@ -10,7 +10,7 @@ ReliefSwarm is a college demo for coordinating flood relief in a small area near
 
 ## Research and spec review
 
-Use primary research, official documentation, and open-source examples to challenge the master prompt before writing the specs. The [research and API requirements](ReliefSwarm%20Research%20and%20API%20Requirements.md) records the starting evidence and minimum credentials.
+Use primary research, official documentation, and open-source examples to challenge the master prompt before writing the specs. The [research and API requirements](Surge AI%20Research%20and%20API%20Requirements.md) records the starting evidence and minimum credentials.
 
 Each spec records the claim it checked, the evidence, the resulting decision, and a test or demo that can verify it. Review related specs against each other as they are drafted. Fix contradictions in the canonical source and record the resolution in the Phase 0.5 consistency report.
 

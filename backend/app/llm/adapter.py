@@ -274,7 +274,7 @@ class Narrator:
         )
         async with InMemoryRunner(agent=agent) as runner:
             session = await runner.session_service.create_session(
-                app_name=runner.app_name, user_id="reliefswarm"
+                app_name=runner.app_name, user_id="surgeai"
             )
             message = types.Content(
                 role="user", parts=[types.Part(text=json.dumps(prompt, separators=(",", ":")))]

@@ -1,6 +1,6 @@
-# ReliefSwarm
+# Surge AI
 
-ReliefSwarm is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. Five role agents share typed events, exclude exact blocked directed road edges from routes, and expose the reasoning behind each plan. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
+Surge AI is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. Five role agents share typed events, exclude exact blocked directed road edges from routes, and expose the reasoning behind each plan. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
 
 Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fleets, and demonstrated hazards are simulated. Injected closures are scenario events, not observed road conditions.
 
@@ -93,7 +93,7 @@ make record
 - [Verification plan](docs/08_TEST_PLAN.md)
 - [Phase reports](docs/reports)
 - [Git workflow](docs/GIT_WORKFLOW.md)
-- [API research and requirements](ReliefSwarm%20Research%20and%20API%20Requirements.md)
+- [API research and requirements](Surge%20AI%20Research%20and%20API%20Requirements.md)
 
 ## Limits
 

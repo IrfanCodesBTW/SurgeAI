@@ -37,7 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             worker.stop()
             worker.join(timeout=2)
 
-    app = FastAPI(title="ReliefSwarm", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="Surge AI", version="0.2.0", lifespan=lifespan)
     app.state.store = store
     app.state.engine = engine
     app.add_middleware(

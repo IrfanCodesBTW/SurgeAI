@@ -158,7 +158,7 @@ def synthetic_graph() -> GraphSnapshot:
         for edge, (length, travel) in lengths.items()
     }
     return GraphSnapshot(
-        graph_id="reliefswarm-synthetic-v1", nodes=nodes, edges=edges, attribution="Synthetic test graph"
+        graph_id="surgeai-synthetic-v1", nodes=nodes, edges=edges, attribution="Synthetic test graph"
     )
 
 

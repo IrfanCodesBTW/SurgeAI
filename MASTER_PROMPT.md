@@ -31,7 +31,7 @@ You are a senior engineer and technical architect building a hackathon-grade but
 
 **Domain tags:** Emergency Management, Supply Chain Logistics, Resource Optimisation, Multi-Agent Collaboration.
 
-**Product name (working):** `ReliefSwarm`
+**Product name (working):** `Surge AI`
 
 **One-line pitch:** *A live map where specialised AI agents watch a flood, find supplies, plan safe routes, place orders and dispatch trucks, and re-plan on their own the moment conditions change, with a plain-language reason for every decision.*
 
@@ -255,7 +255,7 @@ Every pixel must be intentional. The dashboard should feel like a premium missio
 ## 10. REPOSITORY LAYOUT (create in Phase 0)
 
 ```
-reliefswarm/
+surge-ai/
 ├── AGENTS.md
 ├── MASTER_PROMPT.md
 ├── README.md
