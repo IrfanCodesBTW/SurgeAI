@@ -36,7 +36,7 @@ The container runs as a non-root user, honours `PORT`, and is ready for Cloud Ru
 - SQLite state/journal with a global event cursor, command receipts, decisions, an active-run pointer, and atomic state + event commits.
 - Deterministic S1–S5 scenarios using integer simulation milliseconds, exact keyed edges, stock reservations, capacity checks, approval gating, and committed delivery effects.
 - A bound S2 over the cached Hyderabad graph: the truck pauses at the bridge approach, the selected closure blocks the full directed bridge group, and routing commits the manifest detour.
-- Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation. Groq Qwen 3.8 27B is the primary live provider; Command Code DeepSeek V4.1 Flash is the automatic secondary; direct Gemini remains the separate judging path. Failed/invalid model output is labeled fallback and cannot change a validated decision.
+- Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation. The Gemini judging profile is preselected when `GOOGLE_API_KEY` is configured; Groq Qwen 3.8 27B remains the demo default and Command Code DeepSeek V4.1 Flash the automatic secondary. Gemini requests use ADK with a response schema. Failed/invalid model output is labeled fallback and cannot change a validated decision.
 - React, TypeScript, Tailwind, and Leaflet dashboard with a local vector map, keyed road picker, flood control, decision feed, approval panel, scorecard, provenance, replay policy, and reconnect recovery.
 - JSONL recording for the bound S2 and a replay mode that validates the recording, makes no provider calls, and blocks state-changing controls.
 

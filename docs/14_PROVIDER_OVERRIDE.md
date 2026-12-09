@@ -11,7 +11,9 @@ The user superseded the earlier DeepSeek-primary provider decision on 9 December
 | Judging path | Direct Google Gemini API | configured `GEMINI_MODEL` (`gemini-2.5-flash` alias) | Same ADK workflow; verified live |
 | Recovery | Local deterministic rules | none | Offline/replay and final safe fallback |
 
-`live_groq` is the primary live run mode. `live_deepseek` remains available for a Command Code-only comparison. The deterministic route, capacity, stock, and approval checks remain authoritative in every mode.
+`live_groq` is the demo default. When `GOOGLE_API_KEY` is configured, the dashboard preselects the `live_gemini` **judging profile** on load; the presenter can switch back to `live_groq`. `live_deepseek` remains available for a Command Code-only comparison. The deterministic route, capacity, stock, and approval checks remain authoritative in every mode.
+
+The Gemini path uses ADK's `LlmAgent` with `GenerateContentConfig(response_mime_type="application/json", response_schema=Advice)`, so the provider is asked for the same strict schema the runtime validates locally. The schema still forbids extra keys and caps the summary at 250 characters.
 
 ## Observed evidence
 
