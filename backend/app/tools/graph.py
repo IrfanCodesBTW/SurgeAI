@@ -83,16 +83,21 @@ class GraphSnapshot:
                 continue
             if node == target:
                 distance = sum(self.edges[edge].length_m for edge in path)
+                eta = sum(self.edges[edge].travel_time_ms for edge in path)
                 risk = sum(
                     self.edges[edge].travel_time_ms * self.edges[edge].risk_bps // 10_000
                     for edge in path
                 )
-                return path, round(distance, 3), cost, risk
+                return path, round(distance, 3), eta, risk
             for edge_ref in sorted(self._adjacency.get(node, ())):
                 if edge_ref in denied or not self.passable(edge_ref):
                     continue
                 edge = self.edges[edge_ref]
-                candidate_cost = cost + edge.travel_time_ms
+                candidate_cost = (
+                    cost
+                    + edge.travel_time_ms
+                    + edge.travel_time_ms * edge.risk_bps // 10_000
+                )
                 candidate_path = path + (edge_ref,)
                 previous = best.get(edge_ref[1])
                 if previous is None or (candidate_cost, candidate_path) < previous:

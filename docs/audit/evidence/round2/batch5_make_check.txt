@@ -1,0 +1,12 @@
+uv lock --project backend --check
+Resolved 124 packages in 3ms
+cd backend && uv run --locked --no-sync ruff check --no-cache app tests
+All checks passed!
+cd backend && uv run --locked --no-sync mypy
+app/runtime/engine.py:137: error: Incompatible types in assignment (expression has type "GraphEdge", variable has type "tuple[int, int, int]")  [assignment]
+app/runtime/engine.py:138: error: "tuple[int, int, int]" has no attribute "bridge"  [attr-defined]
+app/runtime/engine.py:138: error: "tuple[int, int, int]" has no attribute "status"  [attr-defined]
+app/runtime/engine.py:140: error: "tuple[int, int, int]" has no attribute "edge"  [attr-defined]
+app/runtime/engine.py:140: error: "tuple[int, int, int]" has no attribute "status"  [attr-defined]
+Found 5 errors in 1 file (checked 39 source files)
+make: *** [check] Error 1

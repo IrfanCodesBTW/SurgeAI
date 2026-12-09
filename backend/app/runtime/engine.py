@@ -72,7 +72,9 @@ class Engine:
         self.agents: AgentSet = build_agents(self.narrator)
         register_default_graphs()
         self.bound_closure_edges: set[EdgeRef] = set()
-        self._graph_cache: dict[tuple[str, int, tuple[EdgeRef, ...]], GraphSnapshot] = {}
+        self._graph_cache: dict[
+            tuple[str, int, tuple[EdgeRef, ...], str | None], GraphSnapshot
+        ] = {}
         self._replay_cache: dict[str, dict[str, Any]] = {}
         if settings.bound_graph:
             graph_path = PROJECT_ROOT / "data/graph/hyderabad-musi.graphml"
@@ -91,7 +93,9 @@ class Engine:
         )
 
     def _observation(self, sim_time_ms: int) -> WeatherObservation:
-        sample = self._weather_file.samples[0]
+        interval = self.settings.weather_sample_interval_ms
+        index = min(len(self._weather_file.samples) - 1, sim_time_ms // interval)
+        sample = self._weather_file.samples[index]
         return WeatherObservation(
             sample_id=str(sample.sample_id),
             observed_at=sample.observed_at.isoformat(),
@@ -105,7 +109,13 @@ class Engine:
         )
 
     def _graph(self, state: WorldState) -> GraphSnapshot:
-        key = (state.run.graph_id, state.graph_revision, tuple(sorted(state.closed_edges)))
+        weather_key = state.weather.sample_id if state.weather else None
+        key = (
+            state.run.graph_id,
+            state.graph_revision,
+            tuple(sorted(state.closed_edges)),
+            weather_key,
+        )
         cached = self._graph_cache.get(key)
         if cached is not None:
             return cached
@@ -119,6 +129,16 @@ class Engine:
         )
         for edge in state.closed_edges:
             graph.set_edge_state(edge, "blocked")
+        observation = state.weather
+        if (
+            observation is not None
+            and observation.precipitation_mm >= self.settings.weather_risk_precip_mm
+        ):
+            for edge in graph.edges.values():
+                if edge.bridge and edge.status != "blocked":
+                    graph.set_edge_state(
+                        edge.edge, edge.status, risk_bps=self.settings.weather_risk_bps
+                    )
         self._graph_cache = {key: graph}
         return graph
 
@@ -280,6 +300,16 @@ class Engine:
             state = build_state(run_id, definition.scenario_id, command.mode, seed)
         state.weather = self._observation(0)
         graph = self._graph(state)
+        for route in state.routes.values():
+            if route.status != "active":
+                continue
+            try:
+                distance, eta, risk = graph.path_cost(route.edges)
+            except ValueError:
+                continue
+            route.distance_m = distance
+            route.eta_ms = eta
+            route.risk_ms = risk
         pending: list[dict[str, Any]] = [
             self._event(
                 "ScenarioStarted",
@@ -293,6 +323,23 @@ class Engine:
             self._event("WeatherObserved", {"sample_id": state.weather.sample_id}),
         ]
         self._bootstrap_events(state, graph, pending)
+        if (
+            state.weather is not None
+            and state.weather.precipitation_mm >= self.settings.weather_risk_precip_mm
+        ):
+            risky = sum(1 for edge in graph.edges.values() if edge.risk_bps > 0)
+            self._decision(
+                state,
+                pending,
+                agent="Hazard",
+                action="apply_weather_risk",
+                inputs_summary=f"{state.weather.precipitation_mm} mm precipitation",
+                rationale=(
+                    f"Heavy rain raised travel risk on {risky} bridge segments; "
+                    "routing prefers lower-risk keyed edges."
+                ),
+                outcome=f"Risk applied at graph revision {state.graph_revision}",
+            )
         self.store.save_new_state(state)
         envelopes = self._commit(state, pending)
         return ActionResult(
@@ -601,7 +648,7 @@ class Engine:
             if state.mode == "replay":
                 self._advance_replay(state)
                 return
-            graph = self._graph(state)
+            prior_sample = state.weather.sample_id if state.weather else None
             target_time = state.sim_time_ms + 1000
             pause_now = False
             if (
@@ -614,7 +661,25 @@ class Engine:
             delta_ms = target_time - state.sim_time_ms
             state.run.sim_time_ms = target_time
             state.weather = self._observation(state.sim_time_ms)
+            graph = self._graph(state)
             pending = [self._event("SimulationTick", {"delta_sim_ms": delta_ms})]
+            if (
+                prior_sample != state.weather.sample_id
+                and state.weather.precipitation_mm >= self.settings.weather_risk_precip_mm
+            ):
+                risky = sum(1 for edge in graph.edges.values() if edge.risk_bps > 0)
+                self._decision(
+                    state,
+                    pending,
+                    agent="Hazard",
+                    action="apply_weather_risk",
+                    inputs_summary=f"{state.weather.precipitation_mm} mm precipitation",
+                    rationale=(
+                        f"A new wet forecast sample raised travel risk on {risky} bridge "
+                        "segments; routing prefers lower-risk keyed edges."
+                    ),
+                    outcome=f"Risk applied at graph revision {state.graph_revision}",
+                )
             for vehicle in list(state.vehicles.values()):
                 if vehicle.status != "en_route":
                     continue
