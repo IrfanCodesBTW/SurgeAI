@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -73,6 +72,7 @@ class Engine:
         self.agents: AgentSet = build_agents(self.narrator)
         register_default_graphs()
         self.bound_closure_edges: set[EdgeRef] = set()
+        self._graph_cache: dict[tuple[str, int, tuple[EdgeRef, ...]], GraphSnapshot] = {}
         if settings.bound_graph:
             graph_path = PROJECT_ROOT / "data/graph/hyderabad-musi.graphml"
             GRAPHS["hyderabad-musi-v1"] = load_graphml(
@@ -104,11 +104,21 @@ class Engine:
         )
 
     def _graph(self, state: WorldState) -> GraphSnapshot:
+        key = (state.run.graph_id, state.graph_revision, tuple(sorted(state.closed_edges)))
+        cached = self._graph_cache.get(key)
+        if cached is not None:
+            return cached
         base = GRAPHS[state.run.graph_id]
-        graph = copy.deepcopy(base)
-        graph.revision = state.graph_revision
+        graph = GraphSnapshot(
+            graph_id=base.graph_id,
+            nodes=base.nodes,
+            edges=dict(base.edges),
+            attribution=base.attribution,
+            revision=state.graph_revision,
+        )
         for edge in state.closed_edges:
             graph.set_edge_state(edge, "blocked")
+        self._graph_cache = {key: graph}
         return graph
 
     def available_modes(self) -> list[str]:
