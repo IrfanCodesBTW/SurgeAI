@@ -9,8 +9,10 @@ from time import monotonic
 from typing import Any, Iterable
 from uuid import uuid4
 
+from app.agents.roles import AgentSet, RoleAgent, build_agents
 from app.config import PROJECT_ROOT, Settings
 from app.db.store import Store
+from app.llm.adapter import Narrator
 from app.models.commands import (
     BreakdownCommand,
     DemandCommand,
@@ -66,6 +68,8 @@ class Engine:
     def __init__(self, settings: Settings, store: Store) -> None:
         self.settings = settings
         self.store = store
+        self.narrator = Narrator(settings)
+        self.agents: AgentSet = build_agents(self.narrator)
         register_default_graphs()
         self._load_weather()
 
@@ -168,6 +172,44 @@ class Engine:
                 },
                 causation_id,
             )
+        )
+
+    def _narrated_decision(
+        self,
+        state: WorldState,
+        pending: list[dict[str, Any]],
+        agent: RoleAgent,
+        *,
+        action: str,
+        inputs_summary: str,
+        fallback_summary: str,
+        facts: dict[str, Any],
+        outcome: str,
+        alternatives: list[str] | None = None,
+        causation_id: str | None = None,
+    ) -> None:
+        narrative = agent.narrate(
+            mode=state.mode,
+            action=action,
+            facts=facts,
+            fallback_summary=fallback_summary,
+        )
+        state.llm_attempts += narrative.attempts
+        state.llm_valid_responses += narrative.valid_responses
+        state.fallback_decisions += 1 if narrative.fallback else 0
+        self._decision(
+            state,
+            pending,
+            agent=agent.name,
+            action=action,
+            inputs_summary=inputs_summary,
+            rationale=narrative.summary,
+            outcome=outcome,
+            alternatives=alternatives,
+            source=narrative.source,
+            provider=narrative.provider,
+            model_id=narrative.model_id,
+            causation_id=causation_id,
         )
 
     def _commit(self, state: WorldState, pending: list[dict[str, Any]]) -> list[Any]:
@@ -932,13 +974,25 @@ class Engine:
                     {"order_id": order_id, "vehicle_id": vehicle_id, "items": items},
                 )
             )
-        self._decision(
+        self._narrated_decision(
             state,
             pending,
-            agent="Dispatcher",
-            action="replan_order",
-            inputs_summary=f"{alias} {items} from {supplier_id} via {vehicle_id}",
-            rationale="Committed the deterministic replacement assignment in one plan revision.",
+            self.agents.supplier,
+            action="source_order",
+            inputs_summary=f"{alias} {items} from {supplier_id}",
+            fallback_summary=(
+                f"{supplier_id} has the required stock; {vehicle_id} was selected by stable ID "
+                f"with a {eta} ms route."
+            ),
+            facts={
+                "supplier_id": supplier_id,
+                "available": {
+                    sku: supplier.available(sku) for sku in items
+                },
+                "vehicle_id": vehicle_id,
+                "eta_ms": eta,
+                "status": order.status,
+            },
             outcome=f"{order.status}; ETA {eta} ms",
             alternatives=["hold", "partial fill"],
         )
@@ -1038,13 +1092,23 @@ class Engine:
                 },
             )
         )
-        self._decision(
+        self._narrated_decision(
             state,
             pending,
-            agent="Fleet",
+            self.agents.fleet,
             action="transfer_cargo",
             inputs_summary="V01 broken at junction; V03 and V04 co-located",
-            rationale="V03 wins the stable vehicle-ID tie and accepts the complete cargo within capacity.",
+            fallback_summary=(
+                "V01 is broken at the junction; V03 wins the stable vehicle-ID tie and "
+                "accepts the complete cargo within capacity."
+            ),
+            facts={
+                "vehicle_id": "V01",
+                "position": replacement.node_id,
+                "cargo": replacement.cargo,
+                "replacement_ids": ["V03", "V04"],
+                "selected": "V03",
+            },
             outcome="Cargo transferred once to V03",
             alternatives=["V04"],
         )
@@ -1121,13 +1185,23 @@ class Engine:
                 },
             )
         )
-        self._decision(
+        self._narrated_decision(
             state,
             pending,
-            agent="Hazard",
+            self.agents.hazard,
             action="block_road",
             inputs_summary=f"directed edges {blocked}",
-            rationale="The simulated closure blocks only the selected keyed directed edges.",
+            fallback_summary=(
+                f"Simulated closure blocked directed edges {blocked}; this is an injected "
+                "hazard, not a forecast-derived road condition."
+            ),
+            facts={
+                "blocked_edges": blocked,
+                "source": source,
+                "severity": "blocked",
+                "simulated": True,
+                "graph_revision": state.graph_revision,
+            },
             outcome="Road blocked and hazard published",
         )
         return hazard
@@ -1222,13 +1296,24 @@ class Engine:
                         },
                     )
                 )
-                self._decision(
+                self._narrated_decision(
                     state,
                     pending,
-                    agent="Route",
+                    self.agents.route,
                     action="hold_delivery",
                     inputs_summary=f"closure revision {state.graph_revision}",
-                    rationale="No continuous permitted keyed path remains from the current position.",
+                    fallback_summary=(
+                        f"No continuous permitted keyed path remains from node {start} to "
+                        f"camp {camp.camp_id}; cargo stays with the held vehicle."
+                    ),
+                    facts={
+                        "old_edges": old_route.edges,
+                        "blocked_edges": state.closed_edges,
+                        "start_node": start,
+                        "target_node": camp.node_id,
+                        "no_path_reason": "NO_SAFE_ROUTE",
+                        "graph_revision": state.graph_revision,
+                    },
                     outcome="Delivery held with cargo intact",
                 )
                 continue
@@ -1293,32 +1378,66 @@ class Engine:
                     },
                 )
             )
-            self._decision(
+            self._narrated_decision(
                 state,
                 pending,
-                agent="Route",
+                self.agents.route,
                 action="commit_detour",
-                inputs_summary=f"old {list(old_route.edges)}; blocked revision {state.graph_revision}",
-                rationale="Selected the shortest permitted keyed-edge replacement from the current position.",
+                inputs_summary=(
+                    f"old {list(old_route.edges)}; blocked revision {state.graph_revision}"
+                ),
+                fallback_summary=(
+                    f"Accepted keyed-edge route {list(edges)} from the current position; "
+                    f"it excludes every closed edge and takes {eta} simulated ms."
+                ),
+                facts={
+                    "old_edges": old_route.edges,
+                    "blocked_edges": state.closed_edges,
+                    "accepted_route_id": route_id,
+                    "accepted_edges": edges,
+                    "eta_sim_ms_by_route": {route_id: eta},
+                    "graph_revision": state.graph_revision,
+                },
                 outcome=f"ETA {eta} ms",
                 alternatives=["hold"],
             )
-            self._decision(
+            self._narrated_decision(
                 state,
                 pending,
-                agent="Dispatcher",
+                self.agents.dispatcher,
                 action="revise_plan",
                 inputs_summary=f"order {order.order_id}",
-                rationale="The replacement passed closure, stock, capacity, and order-state checks.",
+                fallback_summary=(
+                    "The replacement passed closure, stock, capacity, and order-state checks; "
+                    "one plan revision was committed."
+                ),
+                facts={
+                    "selected_plan_id": plan_id,
+                    "order_id": order.order_id,
+                    "revision": plan.revision,
+                    "route_id": route_id,
+                    "approval_state": order.status,
+                    "unmet_by_item": {},
+                },
                 outcome="Plan revision committed",
             )
-            self._decision(
+            self._narrated_decision(
                 state,
                 pending,
-                agent="Fleet",
+                self.agents.fleet,
                 action="resume_route",
                 inputs_summary=f"{vehicle.vehicle_id} at node {start}",
-                rationale="Movement remains safe because the new route excludes the closed edge.",
+                fallback_summary=(
+                    f"{vehicle.vehicle_id} may resume from node {start} because the replacement "
+                    "route excludes the closed edge."
+                ),
+                facts={
+                    "vehicle_id": vehicle.vehicle_id,
+                    "node_id": start,
+                    "route_id": route_id,
+                    "cargo": vehicle.cargo,
+                    "expected_progress": "resume at stored node or edge offset",
+                },
                 outcome="Vehicle may resume on the replacement",
             )
         after = comparison_side(state, projected=True, infeasible_orders=0, graph=graph)
