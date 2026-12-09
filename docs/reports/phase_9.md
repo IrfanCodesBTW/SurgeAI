@@ -1,0 +1,22 @@
+# Phase 9 release verification
+
+## Delivered
+
+- Pushed `main` and `phase1/scaffolding-data` to `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`.
+- Release candidate commit: `a18692f`.
+- Clean GitHub Actions checkout completed `make setup` and `make check` successfully in 43 seconds.
+- CI also validated the committed S2 recording hash and event count.
+- Local `make check`: Ruff, mypy, 41 backend tests, 64 frontend tests, production build, uv lock check, and data validation.
+- Local `make demo` served the API at `127.0.0.1:8000` and dashboard at `127.0.0.1:5173`.
+- The browser accepted S2 at 1280×720 with no horizontal/vertical page overflow.
+- Four live Groq decisions were recorded with `provider=groq`, `model_id=qwen/qwen3.8-27b`, and zero fallbacks.
+- Dashboard screenshots and machine-readable evidence are committed under `docs/screenshots`.
+- OSM/Open-Meteo attribution and simulated-data disclosures are visible.
+
+## Open release gates
+
+- Direct Gemini was not exercised because `GOOGLE_API_KEY` is absent. It must not be marked verified.
+- Replay is deterministic and validated, but not an immutable byte-for-byte event playback implementation.
+- A venue network-disabled interactive run and 20× pacing measurement are not yet recorded.
+- The three-minute and ninety-second live/offline rehearsals have not both been completed.
+- The submission remains a release candidate, not a fully signed-off course release.

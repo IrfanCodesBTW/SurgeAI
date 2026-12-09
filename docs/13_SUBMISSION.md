@@ -1,47 +1,62 @@
 # Course submission
 
-This is the Phase 0 submission skeleton. At Phase 9, replace each evidence request with output from the delivered project, test commands actually run, and current launch instructions.
-
 ## Project summary
 
-ReliefSwarm is a browser-based emergency logistics demonstrator. In a simulated flood around the Musi corridor, it monitors weather and vehicles, sources supplies for camps, validates candidate routes on real road topology, and replans after a closure. Its decision feed shows how the agents collaborated, and high-value orders require a human decision before dispatch.
+ReliefSwarm is a browser-based emergency logistics demonstrator. In a simulated flood around the Musi corridor, it monitors weather context and simulated vehicles, sources supplies for camps, validates routes on real keyed road topology, and replans after a directed bridge closure. Five role agents produce typed decisions; the feed shows the exact live provider, automatic secondary provider, deterministic rule, fallback, or replay provenance. High-value orders require a human decision before dispatch.
 
-## Challenge coverage
+## Verified delivery
 
-| Challenge requirement | Planned demonstration | Phase 9 evidence |
-| --- | --- | --- |
-| Distribute essential supplies | A truck delivers water in S2 and an order for medical kits is offered after delivery. | Record accepted quantity, completed delivery, and scorecard result. |
-| Monitor conditions and vehicle locations | The dashboard shows weather source and age, the simulated bridge incident, and vehicle movement. | Capture both source labels and the truck moving on the alternate route. |
-| Find available supplies from regional suppliers | S2 shows stock and allocation. S3 demonstrates deterministic resourcing after stockout. | Cite the relevant scenario assertions and inventory projection. |
-| Determine safe routes around affected areas | The route excludes the selected blocked edge and the truck uses the alternate road. A no-path case places the order on hold. | Record keyed-edge assertions and the S2 reroute capture. |
-| Coordinate delivery through specialized agents | Hazard, Fleet, Supplier, Route, and Dispatcher exchange typed events and issue tracked decisions. Both live modes expose their provider in the feed. | Attach event evidence from both live rehearsals and a validated approval transition. |
-| Show actionable decisions and recovery | The interface exposes why a route changed, the measured plan outcome, manual approval, offline simulation, and recorded replay. | Attach observer checks for live reasoning, scorecard, and network-off recovery. |
+| Requirement | Current evidence |
+| --- | --- |
+| Essential supplies and camps | S1–S5 tests; S2 bound browser delivery and S2 ₹60,000 approval extension |
+| Conditions and vehicle locations | Cached Open-Meteo provenance, keyed closures, vehicle movement and hold states |
+| Supplier availability | Inventory reservations, stock-out tests, deterministic replacement supplier |
+| Safe routes | Exact directed edges; four-edge bridge closure; 68-edge manifest detour; blocked/no-path tests |
+| Agent coordination | Hazard, Fleet, Supplier, Route, Dispatcher decisions over the durable journal/SSE |
+| Actionable decisions and recovery | Decision feed, scorecard comparison, approval/rejection, offline mode, validated replay |
+| Live provider evidence | Four Groq `qwen/qwen3.8-27b` S2 decisions with zero fallbacks; Command Code fallback independently exercised |
+| Release checks | Local `make check` and clean GitHub Actions CI passed; screenshots and replay hash committed |
 
 ## Architecture and stack
 
-FastAPI accepts dashboard operations and exposes snapshots and server-sent events. A Python simulation and typed event bus coordinate five role agents. Groq with `qwen/qwen3.8-27b` is the primary live inference mode; Command Code DeepSeek V4.1 Flash is the automatic secondary; the course judging path uses direct Gemini through ADK. Routing and capacity decisions use local deterministic checks over an OpenStreetMap road graph processed by OSMnx and NetworkX. The React, TypeScript, Tailwind, and Leaflet dashboard renders local vectors. SQLite persists run state and the event outbox, and JSONL archives support replay.
-
-Attach the final architecture diagram, dependency versions, provider identifiers, and a link to [architecture](02_ARCHITECTURE.md). The development work uses Codex for core work and OpenCode for bounded tasks through Command Code. These coding tools are separate from the running platform.
+FastAPI accepts dashboard operations and exposes snapshots and server-sent events. A Python simulation and durable SQLite journal coordinate five role agents. Groq `qwen/qwen3.8-27b` is the primary live explanation provider; Command Code DeepSeek V4.1 Flash is the automatic secondary; the course judging path uses direct Gemini through ADK. Routing and capacity decisions use local deterministic checks over an OpenStreetMap graph processed by OSMnx/NetworkX. The React, TypeScript, Tailwind, and Leaflet dashboard renders local vectors. JSONL archives support validated replay.
 
 ## How to run
 
-At Phase 9, copy the verified clean-clone commands from the README. Include interpreter and package manager versions, setup instructions, local dashboard address, and the commands for tests and replay. Describe how to select **Live DeepSeek**, **Live Gemini**, and offline modes. Point to environment variable names in `.env.example` and keep credential values out of this document.
+```sh
+make setup
+make check
+make dev
+```
 
-The final run instructions should confirm which local assets come with the checkout and which setup steps may require a network connection. Test offline replay only after accepting the local dependency and asset setup.
+The API is at `http://127.0.0.1:8000`; the dashboard is at `http://127.0.0.1:5173`. `make demo` starts both. To install optional live provider SDKs, run `make setup-live`.
 
-## Limitations and future work
+Copy `.env.example` to the ignored `.env` and set provider keys locally:
 
-Camp demand, suppliers, the fleet, hazards, and dispatch are simulated. Actual road topology and forecast data can aid the demonstration. The safety rules enforce modeled closures and hard constraints, while verified real-world incident feeds, dispatch, payments, mobile clients, and organization authentication remain outside MVP scope. Possible later work includes ingesting official incident sources and extending the simulation to more regions.
+```text
+GROQ_API_KEY
+GROQ_MODEL=qwen/qwen3.8-27b
+COMMAND_CODE_API_KEY
+COMMAND_CODE_MODEL=deepseek/deepseek-v4.1-flash
+GOOGLE_API_KEY
+GEMINI_MODEL
+```
 
-## Evidence checklist
+Never put credentials in Vite variables or commit `.env`. Offline simulation and replay require no credential.
 
-- [ ] Link the tested commit and clean-clone quickstart.
-- [ ] Verify graph attribution and the simulated-data disclosure.
-- [ ] Attach the architecture diagram and a three-minute demo capture.
-- [ ] Attach actual S1–S5 and mode-specific acceptance results.
-- [ ] Show live model evidence from one DeepSeek and one Gemini run.
-- [ ] Record the offline recovery and approval gate in a demo or screenshot.
+## Evidence
 
-## Evidence and checks
+- [1280×720 empty dashboard](screenshots/dashboard-1280x720-empty.png)
+- [Live Groq S2 reroute](screenshots/s2-groq-reroute-1280x720.png)
+- [Machine-readable S2 verification](screenshots/s2-groq-verification.json)
+- [Phase reports](reports)
+- [Provider override](14_PROVIDER_OVERRIDE.md)
+- Repository: `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`
+- Release candidate commit: `a18692f`
+- GitHub Actions: clean-checkout CI passed in 43 seconds
 
-The [challenge traceability](01_PRD.md) supplies the requirements. The [demo script](12_DEMO_SCRIPT.md) supplies the judge sequence. The [source research](../ReliefSwarm%20Research%20and%20API%20Requirements.md) explains why forecast observations are presented separately from simulated closures. Use the [build plan](10_BUILD_PLAN.md) and [test plan](08_TEST_PLAN.md) when filling each evidence request.
+## Limitations and open gates
+
+Camp demand, suppliers, fleet, hazards, and dispatch are simulated. Actual road topology and forecast data aid the demonstration. The system does not ingest real incident feeds, dispatch real vehicles, process payments, or authenticate multiple organizations.
+
+Direct Gemini remains unverified without a Google credential. Replay is a validated deterministic rerun rather than byte-for-byte event playback. Venue network-off rehearsal, 20× pacing measurement, and both final demo lengths remain release tasks.
