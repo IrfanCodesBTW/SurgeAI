@@ -17,7 +17,9 @@ import {
   uniqueEdges,
 } from "../lib/roads";
 import { MapView } from "./MapView";
+import type { MapView as MapViewMode } from "./Header";
 import { RoadPicker } from "./RoadPicker";
+import { SectionLabel } from "./ui/primitives";
 
 interface MapPanelProps {
   state: DashboardState;
@@ -25,8 +27,14 @@ interface MapPanelProps {
   roads: RoadIndex;
   roadsLoading: boolean;
   roadsError: string | null;
+  view: MapViewMode;
+  selectedVehicleId: string | null;
+  selectedCampId: string | null;
+  focusEdge?: EdgeRef | null;
   onRetryRoads: () => void;
-  onSelectEdge: (edge: EdgeRef | null) => void;
+  onSelectRoad: (edge: EdgeRef | null) => void;
+  onSelectVehicle: (vehicleId: string | null) => void;
+  onSelectCamp: (campId: string | null) => void;
   onFloodEdge: (edge: EdgeRef) => void;
 }
 
@@ -36,7 +44,7 @@ const LEGEND: Array<{ status: RoadStatus; label: string }> = [
   { status: "risk", label: "High risk" },
   { status: "blocked", label: "Blocked" },
   { status: "active", label: "New route" },
-  { status: "previous", label: "Previous route" },
+  { status: "previous", label: "Previous" },
 ];
 
 function vehicleText(snapshot: Snapshot | null): string[] {
@@ -96,7 +104,7 @@ function MapDetails({
     <div className="map-details">
       <button
         type="button"
-        className="button button-small"
+        className="link-button"
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);
@@ -167,8 +175,14 @@ export function MapPanel({
   roads,
   roadsLoading,
   roadsError,
+  view,
+  selectedVehicleId,
+  selectedCampId,
+  focusEdge,
   onRetryRoads,
-  onSelectEdge,
+  onSelectRoad,
+  onSelectVehicle,
+  onSelectCamp,
   onFloodEdge,
 }: MapPanelProps) {
   const snapshot = state.snapshot;
@@ -220,35 +234,18 @@ export function MapPanel({
   ).length;
   const blockedCount = roadSummary.blockedEdges.length;
   const result = state.floodResult;
+  const replay = snapshot?.mode === "replay";
 
   return (
     <section
       id="map-panel"
-      className="map-panel"
+      className={`map-panel map-view-${view}`}
       aria-labelledby="map-heading"
       data-stale={
         state.recovering || state.connection === "reconnecting" || undefined
       }
     >
       <div className="map-region">
-        <div className="map-heading">
-          <div>
-            <h2 id="map-heading">Road network</h2>
-            <p>
-              {snapshot?.run_id
-                ? `${scenarioLabel(snapshot.scenario_id)} · ${roads.roads.length.toLocaleString("en-IN")} local edges`
-                : `${roads.roads.length.toLocaleString("en-IN")} local edges · no active run`}
-            </p>
-          </div>
-          <div className="map-summary-chips">
-            <span className="chip chip-mini">
-              {blockedCount} blocked
-            </span>
-            <span className="chip chip-mini">{activeRoutes} active route</span>
-            {roadsLoading ? <span className="chip chip-mini">Loading geometry</span> : null}
-          </div>
-        </div>
-
         <div className="map-canvas-wrap">
           <MapView
             index={roads}
@@ -257,21 +254,31 @@ export function MapPanel({
             activeRouteEdges={roadSummary.activeRouteEdges}
             snapshot={snapshot}
             selectedEdge={selectedEdge}
-            onSelectEdge={onSelectEdge}
+            selectedVehicleId={selectedVehicleId}
+            selectedCampId={selectedCampId}
+            focusEdge={focusEdge}
+            onSelectEdge={onSelectRoad}
+            onSelectVehicle={onSelectVehicle}
+            onSelectCamp={onSelectCamp}
+            view={view}
           />
 
-          <div className="map-overlay map-overlay-top" aria-hidden="true">
-            <span className="overlay-kicker">Relief corridor</span>
-            <strong>
+          <div className="map-heading-card floating-card">
+            <span className="map-heading-kicker">Relief corridor</span>
+            <h2 id="map-heading">
               {blockedCount > 0
                 ? `${blockedCount} blocked ${blockedCount === 1 ? "edge" : "edges"}`
                 : "Roads open"}
-            </strong>
-            <span>
-              {snapshot?.scenario_id === "S2"
-                ? "Relay bridge exercise"
-                : "Local vector layer"}
+            </h2>
+            <span className="map-heading-sub">
+              {snapshot?.run_id
+                ? `${scenarioLabel(snapshot.scenario_id)} · ${roads.roads.length.toLocaleString("en-IN")} local edges`
+                : `${roads.roads.length.toLocaleString("en-IN")} local edges · no active run`}
             </span>
+            <span className="map-heading-chip">{activeRoutes} active route</span>
+            {roadsLoading ? (
+              <span className="map-heading-chip">Loading geometry</span>
+            ) : null}
           </div>
 
           {roadsLoading && roads.roads.length === 0 ? (
@@ -300,44 +307,80 @@ export function MapPanel({
             </div>
           ) : null}
         </div>
-      </div>
 
-      <div className="map-controls">
-        <div className="flood-row">
-          <RoadPicker
-            roads={roads.roads}
-            selectedEdge={selectedEdge}
-            selectedRoad={selectedRoad}
-            selectedStatus={selectedStatus}
-            suggestedEdges={suggestedEdges}
-            fallbackEdges={fallbackEdges}
-            onSelect={onSelectEdge}
-          />
+        <div className="map-controls floating-card">
+          {replay ? (
+            <p className="map-readonly-note">
+              Recorded replay · incident injection is disabled
+            </p>
+          ) : null}
+          <div className="flood-row">
+            <RoadPicker
+              roads={roads.roads}
+              selectedEdge={selectedEdge}
+              selectedRoad={selectedRoad}
+              selectedStatus={selectedStatus}
+              suggestedEdges={suggestedEdges}
+              fallbackEdges={fallbackEdges}
+              onSelect={onSelectRoad}
+            />
 
-          <div className="flood-action">
-            <button
-              type="button"
-              className="button button-danger flood-button"
-              disabled={floodDisabled}
-              aria-busy={Boolean(state.pending.flood)}
-              onClick={() => {
-                if (selectedEdge) {
-                  onFloodEdge(selectedEdge);
-                }
-              }}
-              title={floodTitle}
-            >
-              {state.pending.flood ? "Flooding…" : "Flood this road"}
-            </button>
-            <span className="flood-target">
-              {selectedEdge
-                ? `Target ${formatEdge(selectedEdge)}${selectedRoad?.bridge ? " · bridge" : ""}`
-                : "Select one visible directed edge"}
-            </span>
+            <div className="flood-action">
+              <button
+                type="button"
+                className="button button-primary flood-button"
+                disabled={floodDisabled}
+                aria-busy={Boolean(state.pending.flood)}
+                onClick={() => {
+                  if (selectedEdge) {
+                    onFloodEdge(selectedEdge);
+                  }
+                }}
+                title={floodTitle}
+              >
+                {state.pending.flood ? "Flooding…" : "Flood this road"}
+              </button>
+              <span className="flood-target">
+                {selectedEdge
+                  ? `Target ${formatEdge(selectedEdge)}${selectedRoad?.bridge ? " · bridge" : ""}`
+                  : "Select one visible directed edge"}
+              </span>
+            </div>
           </div>
+
+          {result ? (
+            <p
+              className={`flood-result${result.accepted ? " is-accepted" : " is-rejected"}`}
+              role="status"
+            >
+              <strong>{result.accepted ? "Accepted" : "Not accepted"}</strong>
+              {" · "}
+              {formatEdge(result.edge)}
+              {" · "}
+              {result.message}
+              {result.acceptedSeq !== undefined ? (
+                <span className="flood-seq"> · receipt seq {result.acceptedSeq}</span>
+              ) : null}
+              {state.error && !result.accepted ? (
+                <code className="error-code"> {state.error.code}</code>
+              ) : null}
+            </p>
+          ) : null}
         </div>
 
-        <div className="map-controls-bottom">
+        <div className="map-legend-card floating-card">
+          <div className="card-head compact-head">
+            <div>
+              <SectionLabel>Map legend</SectionLabel>
+              <p className="card-sub">Layers and attribution</p>
+            </div>
+            <MapDetails
+              snapshot={snapshot}
+              selectedEdge={selectedEdge}
+              selectedStatus={selectedStatus}
+              attribution={roads.attribution}
+            />
+          </div>
           <ul className="map-legend" aria-label="Map legend">
             {LEGEND.map((item) => (
               <li key={item.status}>
@@ -349,7 +392,7 @@ export function MapPanel({
               </li>
             ))}
           </ul>
-          <span className="map-attribution">
+          <p className="map-attribution">
             Road data{" "}
             <a
               href="https://www.openstreetmap.org/copyright"
@@ -358,34 +401,9 @@ export function MapPanel({
             >
               © OpenStreetMap contributors
             </a>
-            {" · "}local vector layer, no remote tiles
-          </span>
-          <MapDetails
-            snapshot={snapshot}
-            selectedEdge={selectedEdge}
-            selectedStatus={selectedStatus}
-            attribution={roads.attribution}
-          />
-        </div>
-
-        {result ? (
-          <p
-            className={`flood-result${result.accepted ? " is-accepted" : " is-rejected"}`}
-            role="status"
-          >
-            <strong>{result.accepted ? "Accepted" : "Not accepted"}</strong>
-            {" · "}
-            {formatEdge(result.edge)}
-            {" · "}
-            {result.message}
-            {result.acceptedSeq !== undefined ? (
-              <span className="flood-seq"> · receipt seq {result.acceptedSeq}</span>
-            ) : null}
-            {state.error && !result.accepted ? (
-              <code className="error-code"> {state.error.code}</code>
-            ) : null}
+            {" · "}local vector layer · demonstrated hazards are simulated
           </p>
-        ) : null}
+        </div>
       </div>
     </section>
   );

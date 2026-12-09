@@ -61,22 +61,25 @@ export function ApprovalPanel({
 
   return (
     <section
-      className="panel approval-panel"
+      id="approval-panel"
+      className="floating-card approval-panel"
       aria-labelledby="approval-heading"
       data-stale={
         state.recovering || state.connection === "reconnecting" || undefined
       }
     >
-      <div className="panel-heading">
+      <div className="card-head">
         <div>
-          <h2 id="approval-heading">Approvals</h2>
-          <p>
+          <h2 id="approval-heading" className="section-label">
+            Approvals
+          </h2>
+          <p className="card-sub">
             {threshold !== null
               ? `Manual gate above ${formatInr(threshold)}`
               : "Manual gate on high-value orders"}
           </p>
         </div>
-        <span className="chip chip-mini">{pending.length} pending</span>
+        <span className="count-bubble">{pending.length}</span>
       </div>
 
       {!runId ? (

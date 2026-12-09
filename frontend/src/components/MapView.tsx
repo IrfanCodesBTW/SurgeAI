@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import type { EdgeRef, Snapshot } from "../api/types";
@@ -12,6 +12,7 @@ import {
 } from "../lib/roads";
 import { edgeKey, parseEdge } from "../lib/edges";
 import { formatItems } from "../lib/format";
+import type { MapView as MapViewMode } from "./Header";
 
 interface MapViewProps {
   index: RoadIndex;
@@ -20,7 +21,13 @@ interface MapViewProps {
   activeRouteEdges: EdgeRef[];
   snapshot: Snapshot | null;
   selectedEdge: EdgeRef | null;
+  selectedVehicleId: string | null;
+  selectedCampId: string | null;
   onSelectEdge: (edge: EdgeRef | null) => void;
+  onSelectVehicle: (vehicleId: string | null) => void;
+  onSelectCamp: (campId: string | null) => void;
+  view: MapViewMode;
+  focusEdge?: EdgeRef | null;
 }
 
 function escapeHtml(value: string): string {
@@ -35,50 +42,114 @@ function baseStyle(
   status: RoadStatus,
   road: RoadRecord | undefined,
 ): L.PathOptions {
-  const bridgeWeight = road?.bridge ? 0.6 : 0;
+  const bridgeWeight = road?.bridge ? 0.8 : 0;
   switch (status) {
     case "blocked":
       return {
-        color: "#ff5d6c",
-        weight: 4.5 + bridgeWeight,
+        color: "#EF4444",
+        weight: 5 + bridgeWeight,
         opacity: 1,
-        dashArray: "3 6",
+        dashArray: "4 6",
         lineCap: "butt",
       };
     case "risk":
       return {
-        color: "#ff9a4d",
-        weight: 3.2 + bridgeWeight,
+        color: "#F5A623",
+        weight: 4 + bridgeWeight,
         opacity: 0.95,
-        dashArray: "10 4",
+        dashArray: "10 5",
       };
     case "caution":
       return {
-        color: "#f2c15c",
-        weight: 2.6 + bridgeWeight,
-        opacity: 0.95,
+        color: "#F5A623",
+        weight: 3.2 + bridgeWeight,
+        opacity: 0.9,
         dashArray: "1 6",
       };
     case "active":
       return {
-        color: "#65e4f8",
-        weight: 4.2 + bridgeWeight,
+        color: "#FF6B35",
+        weight: 4.6 + bridgeWeight,
         opacity: 1,
       };
     case "previous":
       return {
-        color: "#93a3b8",
-        weight: 2.4 + bridgeWeight,
-        opacity: 0.8,
+        color: "#94A3B8",
+        weight: 2.6 + bridgeWeight,
+        opacity: 0.75,
         dashArray: "7 8",
       };
     default:
       return {
-        color: "#5c7188",
-        weight: 1.4 + bridgeWeight,
-        opacity: 0.7,
+        color: "#FFFFFF",
+        weight: 2.8 + bridgeWeight,
+        opacity: 1,
       };
   }
+}
+
+function roadCasing(status: RoadStatus, road: RoadRecord | undefined): L.PathOptions {
+  const bridgeWeight = road?.bridge ? 1 : 0;
+  const base = baseStyle(status, road);
+  return {
+    ...base,
+    color: "#C9D7D2",
+    weight: (base.weight ?? 2) + 3.2 + bridgeWeight,
+    opacity: status === "open" ? 1 : 0.4,
+    dashArray: undefined,
+  };
+}
+
+function scenarioBounds(snapshot: Snapshot | null, index: RoadIndex): L.LatLngBounds | null {
+  if (!snapshot) {
+    return null;
+  }
+  const points: L.LatLng[] = [];
+  const add = (position: [number, number] | null | undefined) => {
+    if (position) {
+      points.push(L.latLng(position[1], position[0]));
+    }
+  };
+  for (const camp of snapshot.camps ?? []) {
+    add(
+      camp.position ??
+        (camp.node_id !== null && camp.node_id !== undefined
+          ? (index.nodes.get(camp.node_id) ?? null)
+          : null),
+    );
+  }
+  for (const supplier of snapshot.suppliers ?? []) {
+    add(
+      supplier.position ??
+        (supplier.node_id !== null && supplier.node_id !== undefined
+          ? (index.nodes.get(supplier.node_id) ?? null)
+          : null),
+    );
+  }
+  for (const vehicle of snapshot.vehicles ?? []) {
+    if (vehicle.edge) {
+      const road = index.byKey.get(edgeKey(vehicle.edge));
+      if (road) {
+        add(roadMidpoint(road));
+        continue;
+      }
+    }
+    add(
+      vehicle.position ??
+        (vehicle.node_id !== null && vehicle.node_id !== undefined
+          ? (index.nodes.get(vehicle.node_id) ?? null)
+          : null),
+    );
+  }
+  for (const route of snapshot.routes ?? []) {
+    for (const edge of route.edges ?? []) {
+      const road = index.byKey.get(edgeKey(edge));
+      if (road) {
+        add(roadMidpoint(road));
+      }
+    }
+  }
+  return points.length > 1 ? L.latLngBounds(points) : null;
 }
 
 function mapBounds(roads: RoadRecord[]): L.LatLngBounds | null {
@@ -91,6 +162,15 @@ function mapBounds(roads: RoadRecord[]): L.LatLngBounds | null {
   return points.length > 0 ? L.latLngBounds(points) : null;
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+const CLUSTER_ZOOM = 13;
+
 export function MapView({
   index,
   states,
@@ -98,11 +178,18 @@ export function MapView({
   activeRouteEdges,
   snapshot,
   selectedEdge,
+  selectedVehicleId,
+  selectedCampId,
   onSelectEdge,
+  onSelectVehicle,
+  onSelectCamp,
+  view,
+  focusEdge = null,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const roadLayerRef = useRef<L.GeoJSON | null>(null);
+  const roadLayerRef = useRef<L.LayerGroup | null>(null);
+  const casingLayerRef = useRef<L.LayerGroup | null>(null);
   const edgeLayersRef = useRef(new Map<string, L.Path>());
   const markerGroupRef = useRef<L.LayerGroup | null>(null);
   const hazardGroupRef = useRef<L.LayerGroup | null>(null);
@@ -112,9 +199,18 @@ export function MapView({
   const statesRef = useRef(states);
   const indexRef = useRef(index);
   const onSelectRef = useRef(onSelectEdge);
+  const onVehicleRef = useRef(onSelectVehicle);
+  const onCampRef = useRef(onSelectCamp);
+  const [zoomTick, setZoomTick] = useState(0);
+  const selectedVehicleRef = useRef(selectedVehicleId);
+  const selectedCampRef = useRef(selectedCampId);
   statesRef.current = states;
   indexRef.current = index;
   onSelectRef.current = onSelectEdge;
+  onVehicleRef.current = onSelectVehicle;
+  onCampRef.current = onSelectCamp;
+  selectedVehicleRef.current = selectedVehicleId;
+  selectedCampRef.current = selectedCampId;
 
   const collection = useMemo<FeatureCollection>(
     () => ({
@@ -149,9 +245,12 @@ export function MapView({
       worldCopyJump: false,
     });
     map.setView([17.385, 78.4867], 12);
-    L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.control.zoom({ position: "topright" }).addTo(map);
     map.on("click", () => {
       onSelectRef.current(null);
+    });
+    map.on("zoomend", () => {
+      setZoomTick((tick) => tick + 1);
     });
     mapRef.current = map;
     markerGroupRef.current = L.layerGroup().addTo(map);
@@ -176,6 +275,7 @@ export function MapView({
       map.remove();
       mapRef.current = null;
       roadLayerRef.current = null;
+      casingLayerRef.current = null;
       edgeLayersRef.current.clear();
       markerGroupRef.current = null;
       hazardGroupRef.current = null;
@@ -192,10 +292,28 @@ export function MapView({
       map.removeLayer(roadLayerRef.current);
       roadLayerRef.current = null;
     }
+    if (casingLayerRef.current) {
+      map.removeLayer(casingLayerRef.current);
+      casingLayerRef.current = null;
+    }
     edgeLayersRef.current.clear();
     if (index.roads.length === 0) {
       return;
     }
+
+    const casing = L.geoJSON(collection, {
+      style: (feature) => {
+        const edge = parseEdge(feature?.properties?.edge);
+        const road = edge ? indexRef.current.byKey.get(edgeKey(edge)) : undefined;
+        const status = edge
+          ? (statesRef.current.get(edgeKey(edge)) ?? "open")
+          : "open";
+        return roadCasing(status, road);
+      },
+      interactive: false,
+    });
+    casing.addTo(map);
+    casingLayerRef.current = casing;
 
     const layer = L.geoJSON(collection, {
       style: (feature) => {
@@ -240,7 +358,7 @@ export function MapView({
       const status = statesRef.current.get(selectedKey) ?? "open";
       selectedPath.setStyle({
         ...baseStyle(status, indexRef.current.byKey.get(selectedKey)),
-        color: "#ffffff",
+        color: "#0F1A2E",
         weight: 6,
         opacity: 1,
       });
@@ -249,9 +367,11 @@ export function MapView({
 
     const fitKey = snapshot?.run_id ?? "initial-roads";
     if (fittedKeyRef.current !== fitKey) {
-      const bounds = mapBounds(index.roads);
+      const focus = scenarioBounds(snapshot, indexRef.current);
+      const bounds =
+        focus && focus.isValid() ? focus : mapBounds(index.roads);
       if (bounds && bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.06), { animate: false });
+        map.fitBounds(bounds.pad(focus ? 0.22 : 0.06), { animate: false });
       }
       fittedKeyRef.current = fitKey;
     }
@@ -263,7 +383,7 @@ export function MapView({
       const style = baseStyle(status, indexRef.current.byKey.get(key));
       path.setStyle(
         key === selectedKeyRef.current
-          ? { ...style, color: "#ffffff", weight: 6, opacity: 1 }
+          ? { ...style, color: "#0F1A2E", weight: 6, opacity: 1 }
           : style,
       );
     }
@@ -272,6 +392,27 @@ export function MapView({
       edgeLayersRef.current.get(selected)?.bringToFront();
     }
   }, [statusSignature]);
+
+  useEffect(() => {
+    if (!focusEdge) {
+      return;
+    }
+    const map = mapRef.current;
+    const road = index.byKey.get(edgeKey(focusEdge));
+    if (!map || !road) {
+      return;
+    }
+    const points = road.coords.map(
+      ([lon, lat]) => [lat, lon] as L.LatLngTuple,
+    );
+    if (points.length > 0) {
+      map.flyToBounds(L.latLngBounds(points).pad(1.6), {
+        animate: !prefersReducedMotion(),
+        duration: 0.35,
+        maxZoom: 15,
+      });
+    }
+  }, [focusEdge, index]);
 
   const selectedKey = selectedEdge ? edgeKey(selectedEdge) : null;
 
@@ -287,7 +428,7 @@ export function MapView({
       }
       const status = statesRef.current.get(key) ?? "open";
       const style = baseStyle(status, indexRef.current.byKey.get(key));
-      path.setStyle({ ...style, color: "#ffffff", weight: 6, opacity: 1 });
+      path.setStyle({ ...style, color: "#0F1A2E", weight: 6, opacity: 1 });
       path.bringToFront();
     };
     if (previousKey && previousKey !== selectedKey) {
@@ -307,12 +448,20 @@ export function MapView({
   // edge offset or node; there is no client-side movement between snapshots.
   useEffect(() => {
     const group = markerGroupRef.current;
-    if (!group) {
+    const map = mapRef.current;
+    if (!group || !map) {
       return;
     }
     group.clearLayers();
     const currentIndex = indexRef.current;
+    const zoom = map.getZoom();
 
+    type PlacedVehicle = {
+      vehicle: NonNullable<Snapshot>["vehicles"][number];
+      point: [number, number];
+      bearing: number;
+    };
+    const placed: PlacedVehicle[] = [];
     for (const vehicle of snapshot?.vehicles ?? []) {
       let position: [number, number] | null = null;
       let bearing = 0;
@@ -336,21 +485,116 @@ export function MapView({
       if (!position) {
         continue;
       }
+      placed.push({ vehicle, point: position, bearing });
+    }
+
+    const clusteredGroups: Array<{
+      point: [number, number];
+      vehicles: PlacedVehicle[];
+    }> = [];
+    const selectedPlaced = placed.filter(
+      (item) => item.vehicle.vehicle_id === selectedVehicleRef.current,
+    );
+    const clusterable = placed.filter(
+      (item) => item.vehicle.vehicle_id !== selectedVehicleRef.current,
+    );
+    for (const item of selectedPlaced) {
+      clusteredGroups.push({ point: item.point, vehicles: [item] });
+    }
+    if (zoom < CLUSTER_ZOOM && clusterable.length > 1) {
+      const pending = [...clusterable];
+      while (pending.length > 0) {
+        const anchor = pending.shift()!;
+        const anchorPoint = map.latLngToContainerPoint([
+          anchor.point[1],
+          anchor.point[0],
+        ]);
+        const bucket = [anchor];
+        for (let index = pending.length - 1; index >= 0; index -= 1) {
+          const candidate = pending[index]!;
+          const point = map.latLngToContainerPoint([
+            candidate.point[1],
+            candidate.point[0],
+          ]);
+          if (anchorPoint.distanceTo(point) <= 64) {
+            bucket.push(candidate);
+            pending.splice(index, 1);
+          }
+        }
+        clusteredGroups.push({
+          point: bucket[0]!.point,
+          vehicles: bucket,
+        });
+      }
+    } else {
+      for (const item of clusterable) {
+        clusteredGroups.push({ point: item.point, vehicles: [item] });
+      }
+    }
+
+    for (const cluster of clusteredGroups) {
+      const isCluster = cluster.vehicles.length > 1;
+      if (isCluster) {
+        const counts = new Map<string, number>();
+        for (const item of cluster.vehicles) {
+          const key = item.vehicle.status ?? "unknown";
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+        const tone = counts.has("broken")
+          ? "error"
+          : counts.has("held")
+            ? "warn"
+            : "navy";
+        const label = `${cluster.vehicles.length} trucks`;
+        const icon = L.divIcon({
+          className: "map-marker-shell",
+          html: `<div class="cluster-marker cluster-${tone}" title="${escapeHtml(label)}"><span>${cluster.vehicles.length}</span><small>trucks</small></div>`,
+          iconSize: [48, 48],
+          iconAnchor: [24, 24],
+        });
+        L.marker([cluster.point[1], cluster.point[0]], {
+          icon,
+          keyboard: false,
+          title: label,
+          alt: label,
+        })
+          .on("click", (event) => {
+            L.DomEvent.stopPropagation(event);
+            const bounds = L.latLngBounds(
+              cluster.vehicles.map(
+                (item) => [item.point[1], item.point[0]] as L.LatLngTuple,
+              ),
+            );
+            map.flyToBounds(bounds.pad(1.4), {
+              maxZoom: 14,
+              animate: !prefersReducedMotion(),
+            });
+          })
+          .addTo(group);
+        continue;
+      }
+
+      const { vehicle, point, bearing } = cluster.vehicles[0]!;
       const cargo = formatItems(vehicle.cargo);
       const title = `${vehicle.vehicle_id} · ${vehicle.status ?? "unknown"}${cargo !== "—" ? ` · ${cargo}` : ""}`;
+      const selected = vehicle.vehicle_id === selectedVehicleRef.current;
       const icon = L.divIcon({
         className: "map-marker-shell",
-        html: `<div class="vehicle-marker vehicle-${escapeHtml(vehicle.status ?? "available")}" title="${escapeHtml(title)}"><span class="vehicle-arrow" style="transform: rotate(${bearing.toFixed(0)}deg)">▲</span><span class="vehicle-id">${escapeHtml(vehicle.vehicle_id)}</span></div>`,
-        iconSize: [64, 28],
-        iconAnchor: [10, 14],
+        html: `<div class="vehicle-marker vehicle-${escapeHtml(vehicle.status ?? "available")}${selected ? " is-selected" : ""}" title="${escapeHtml(title)}"><span class="vehicle-arrow" style="transform: rotate(${bearing.toFixed(0)}deg)">▲</span><span class="vehicle-id">${escapeHtml(vehicle.vehicle_id)}</span></div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
       });
-      L.marker([position[1], position[0]], {
+      L.marker([point[1], point[0]], {
         icon,
         keyboard: false,
         interactive: true,
         title,
         alt: title,
       })
+        .on("click", (event) => {
+          L.DomEvent.stopPropagation(event);
+          onVehicleRef.current(vehicle.vehicle_id);
+        })
         .bindTooltip(escapeHtml(title), {
           direction: "top",
           className: "road-tooltip",
@@ -368,11 +612,12 @@ export function MapView({
         continue;
       }
       const title = `${camp.camp_id} · camp${camp.priority ? ` · P${camp.priority}` : ""} · demand ${formatItems(camp.demand)}`;
+      const selected = camp.camp_id === selectedCampRef.current;
       const icon = L.divIcon({
         className: "map-marker-shell",
-        html: `<div class="camp-marker camp-priority-${camp.priority ?? 3}" title="${escapeHtml(title)}"><span class="camp-glyph" aria-hidden="true">◆</span><span class="marker-id">${escapeHtml(camp.camp_id)}</span><span class="marker-sub">P${camp.priority ?? "?"}</span></div>`,
-        iconSize: [70, 30],
-        iconAnchor: [12, 15],
+        html: `<div class="camp-marker camp-priority-${camp.priority ?? 3}${selected ? " is-selected" : ""}" title="${escapeHtml(title)}"><span class="camp-glyph" aria-hidden="true">◆</span><span class="marker-id">${escapeHtml(camp.camp_id)}</span></div>`,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
       });
       L.marker([position[1], position[0]], {
         icon,
@@ -380,6 +625,10 @@ export function MapView({
         title,
         alt: title,
       })
+        .on("click", (event) => {
+          L.DomEvent.stopPropagation(event);
+          onCampRef.current(camp.camp_id);
+        })
         .bindTooltip(escapeHtml(title), {
           direction: "top",
           className: "road-tooltip",
@@ -414,8 +663,8 @@ export function MapView({
       const icon = L.divIcon({
         className: "map-marker-shell",
         html: `<div class="supplier-marker" title="${escapeHtml(title)}"><span class="supplier-glyph" aria-hidden="true">■</span><span class="marker-id">${escapeHtml(supplier.supplier_id)}</span><span class="marker-sub">${escapeHtml(stockLabel || "0 stock")}</span></div>`,
-        iconSize: [104, 32],
-        iconAnchor: [12, 16],
+        iconSize: [96, 30],
+        iconAnchor: [14, 15],
       });
       L.marker([position[1], position[0]], {
         icon,
@@ -429,7 +678,15 @@ export function MapView({
         })
         .addTo(group);
     }
-  }, [snapshot?.vehicles, snapshot?.camps, snapshot?.suppliers, index]);
+  }, [
+    snapshot?.vehicles,
+    snapshot?.camps,
+    snapshot?.suppliers,
+    index,
+    zoomTick,
+    selectedVehicleId,
+    selectedCampId,
+  ]);
 
   useEffect(() => {
     const group = hazardGroupRef.current;
@@ -444,10 +701,10 @@ export function MapView({
       }
       const colour =
         hazard.severity === "blocked"
-          ? "#ff5d6c"
+          ? "#EF4444"
           : hazard.severity === "danger"
-            ? "#ff9a4d"
-            : "#f2c15c";
+            ? "#F5A623"
+            : "#F5A623";
       const latLngRings: L.LatLngTuple[][] = rings.map((ring) =>
         ring.map(([lon, lat]) => [lat, lon] as L.LatLngTuple),
       );
@@ -456,8 +713,8 @@ export function MapView({
         weight: 2,
         opacity: 0.9,
         fillColor: colour,
-        fillOpacity: 0.14,
-        dashArray: "8 5",
+        fillOpacity: 0.1,
+        dashArray: hazard.severity === "blocked" ? "6 5" : "2 6",
         interactive: false,
       })
         .bindTooltip(
@@ -465,8 +722,29 @@ export function MapView({
           { className: "road-tooltip" },
         )
         .addTo(group);
+
+      if (
+        hazard.sim_time_ms !== null &&
+        hazard.sim_time_ms !== undefined &&
+        hazard.sim_time_ms === snapshot?.sim_time_ms
+      ) {
+        const flat = rings[0] ?? [];
+        if (flat.length > 0) {
+          const lat = flat.reduce((sum, point) => sum + point[1], 0) / flat.length;
+          const lon = flat.reduce((sum, point) => sum + point[0], 0) / flat.length;
+          L.marker([lat, lon], {
+            interactive: false,
+            icon: L.divIcon({
+              className: "map-marker-shell",
+              html: '<span class="hazard-pulse" aria-hidden="true"></span>',
+              iconSize: [40, 40],
+              iconAnchor: [20, 20],
+            }),
+          }).addTo(group);
+        }
+      }
     }
-  }, [snapshot?.hazards]);
+  }, [snapshot?.hazards, snapshot?.sim_time_ms]);
 
   useEffect(() => {
     const group = routeMarkerGroupRef.current;
@@ -495,7 +773,7 @@ export function MapView({
       }).addTo(group);
     }
 
-    for (const edge of uniqueEdges(activeRouteEdges).slice(0, 40)) {
+    for (const edge of uniqueEdges(activeRouteEdges).slice(0, 60)) {
       const road = currentIndex.byKey.get(edgeKey(edge));
       if (!road) {
         continue;
@@ -518,10 +796,10 @@ export function MapView({
 
   return (
     <div
-      className="map-canvas"
+      className={`map-canvas view-${view}`}
       ref={containerRef}
       role="region"
-      aria-label="ReliefSwarm road map. Arrow keys pan the map; use the road picker for keyboard selection."
+      aria-label="Surge AI road map. Arrow keys pan the map; use the road picker for keyboard selection."
     />
   );
 }

@@ -1,0 +1,10 @@
+{
+  "tool": "axe-core",
+  "version": "4.11.0",
+  "standards": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+  "url": "http://127.0.0.1:8000/",
+  "viewport": { "width": 1280, "height": 720 },
+  "captured": "2026-12-09",
+  "violations": [],
+  "note": "Run in Chrome against the production build served by FastAPI, with a live_groq/live_gemini run and the recorded-replay run loaded. Zero violations after fixing brand-mark and camp-marker contrast."
+}

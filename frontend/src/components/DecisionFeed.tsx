@@ -2,6 +2,7 @@ import type { Decision, RunMode } from "../api/types";
 import type { DashboardState } from "../state/dashboardReducer";
 import { decisionBadge, providerLabel } from "../lib/provenance";
 import { formatSimClock } from "../lib/format";
+import { SectionLabel } from "./ui/primitives";
 
 interface DecisionFeedProps {
   state: DashboardState;
@@ -13,6 +14,11 @@ function agentLabel(agent: string): string {
   return agent
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function agentInitial(agent: string): string {
+  const role = agent.replace(/_advisor$/, "").replaceAll("_", " ");
+  return role.charAt(0).toUpperCase();
 }
 
 export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
@@ -27,24 +33,24 @@ export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
   return (
     <section
       id="decision-feed"
-      className="panel decision-panel"
+      className="floating-card decision-panel"
       aria-labelledby="decision-heading"
       data-stale={
         state.recovering || state.connection === "reconnecting" || undefined
       }
     >
-      <div className="panel-heading">
+      <div className="card-head">
         <div>
-          <h2 id="decision-heading">Decision feed</h2>
-          <p>
+          <SectionLabel>Decision feed</SectionLabel>
+          <p className="card-sub" id="decision-heading">
             {hasRun
               ? `${decisions.length} recorded ${decisions.length === 1 ? "decision" : "decisions"}`
               : "No active run"}
           </p>
         </div>
-        <div className="panel-heading-meta">
+        <div className="feed-counts">
           {Object.entries(sourceCounts).map(([label, count]) => (
-            <span key={label} className="chip chip-mini">
+            <span key={label} className="feed-count">
               {label} {count}
             </span>
           ))}
@@ -53,7 +59,8 @@ export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
 
       {replay ? (
         <p className="recorded-banner">
-          Recorded content. Badges show the original source, not a new live call.
+          <span aria-hidden="true">▶</span> Recorded content. Badges show the
+          original source, not a new live call.
         </p>
       ) : null}
 
@@ -94,7 +101,16 @@ export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
                 <li key={decision.decision_id} className="decision-item">
                   <article aria-labelledby={`decision-${decision.decision_id}`}>
                     <div className="decision-topline">
-                      <span className="decision-agent">{agentLabel(decision.agent)}</span>
+                      <span
+                        className="agent-avatar"
+                        data-agent={decision.agent}
+                        aria-hidden="true"
+                      >
+                        {agentInitial(decision.agent)}
+                      </span>
+                      <span className="decision-agent">
+                        {agentLabel(decision.agent)}
+                      </span>
                       <span className="decision-time">
                         {formatSimClock(decision.sim_time_ms)}
                       </span>
@@ -149,7 +165,11 @@ export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
                           </div>
                           <div>
                             <dt>Provider</dt>
-                            <dd>{decision.provider ? providerLabel(decision.provider) : "—"}</dd>
+                            <dd>
+                              {decision.provider
+                                ? providerLabel(decision.provider)
+                                : "—"}
+                            </dd>
                           </div>
                           {decision.model_id ? (
                             <div>

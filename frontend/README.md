@@ -1,6 +1,6 @@
-# ReliefSwarm dashboard
+# Surge AI dashboard
 
-React 19, TypeScript, Vite, Tailwind CSS and Leaflet implementation of the ReliefSwarm operations dashboard. It builds against the root-path API in `docs/05_API_SPEC.md`; the backend is a separate process on `http://127.0.0.1:8000`.
+React 19, TypeScript, Vite, Tailwind CSS and Leaflet implementation of the Surge AI operations dashboard. It builds against the root-path API in `docs/05_API_SPEC.md`; the backend is a separate process on `http://127.0.0.1:8000`.
 
 ## Commands
 

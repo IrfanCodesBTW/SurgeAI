@@ -56,7 +56,7 @@ describe("dashboard shell without a backend run", () => {
 
     render(<App />);
 
-    expect(screen.getByRole("heading", { name: "ReliefSwarm" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Surge AI" })).toBeTruthy();
     expect(await screen.findByText("No active run")).toBeTruthy();
     expect(screen.getByText("Start a scenario to see decisions")).toBeTruthy();
     expect(screen.getByText("No approvals pending")).toBeTruthy();

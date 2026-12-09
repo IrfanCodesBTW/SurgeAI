@@ -8,7 +8,7 @@ The map and scorecard are available at both 1440×900 and 1280×720. The header 
 
 ```text
 +----------------------------------------------------------------------------+
-| ReliefSwarm      Scenario [S2 Flood the bridge v]  Mode [DeepSeek v] [Start]|
+| Surge AI      Scenario [S2 Flood the bridge v]  Mode [DeepSeek v] [Start]|
 | [Play] [Pause] [Reset] [1× 5× 20×]  00:10 simulated   Connected · DeepSeek  |
 +------------------------------------------------------+---------------------+
 |                                                      | Decision feed       |
@@ -73,18 +73,62 @@ SSE sequence IDs suppress duplicate updates. Fetch a fresh snapshot on `snapshot
 
 ## Visual system and accessibility
 
-Use a near-black page (`#0B1017`), elevated surfaces (`#121B27`), primary text (`#E7EEF6`), secondary text (`#AEBFD0`), and cyan accent (`#65E4F8`). Use locally bundled or system fonts, with a variable sans for labels and a monospace for identifiers and timestamps. Use tabular numerals. Check contrast for each visible token pairing before release.
+The dashboard is a full-bleed, locally bundled vector map with floating white cards. There are no fixed sidebars or opaque bars: the map is the page, and every control sits on it as a rounded, softly shadowed panel.
+
+### Design tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--page` | `#EDF2F3` | Page backdrop |
+| `--map-base` | `#E9F1EE` | Light map base |
+| `--card` | `rgba(255,255,255,0.92)` + `blur(12px)` | Floating cards |
+| `--ink` | `#0F1A2E` | Active tabs, count bubbles, play button |
+| `--text` | `#16233A` | Primary text |
+| `--muted` / `--muted-2` | `#536577` / `#5F7182` | Secondary and tertiary text |
+| `--orange` / `--orange-ink` | `#FF6B35` / `#B83A12` | Brand, CTA, selected entity, new route, links on white |
+| `--green` / `--green-fill` | `#137A4B` / `#22B573` | Healthy / served |
+| `--amber` / `--amber-fill` | `#8A5A00` / `#F5A623` | Caution / held |
+| `--red` / `--red-fill` | `#B42318` / `#EF4444` | Critical / blocked |
+| `--blue` / `--blue-fill` | `#1D4ED8` / `#3B82F6` | Info / idle / recorded |
+| Card radius / shadow | `22px` / `0 8px 32px rgba(15,23,42,.08)` | Floating panel treatment |
+
+Fonts are bundled locally: Plus Jakarta Sans (variable, 400–800) for UI text and JetBrains Mono (variable, 400–700) for identifiers, timestamps and numerals. Numerals use `font-variant-numeric: tabular-nums`. Section labels are 10.5px, 700 weight, uppercase, 0.13em tracking. KPI values are 23–26px, 800 weight.
+
+### Contrast checks (WCAG AA, normal text)
+
+| Foreground / background | Ratio | Result |
+| --- | --- | --- |
+| `#16233A` on `#FFFFFF` | 15.72:1 | Pass |
+| `#536577` on `#FFFFFF` | 6.01:1 | Pass |
+| `#5F7182` on `#FFFFFF` | 5.03:1 | Pass |
+| `#B83A12` on `#FFFFFF` | 5.75:1 | Pass |
+| `#0F1A2E` on `#FF6B35` | 6.13:1 | Pass (primary CTA uses navy text on orange) |
+| `#137A4B` on `#FFFFFF` | 5.37:1 | Pass |
+| `#8A5A00` on `#FFFFFF` | 5.93:1 | Pass |
+| `#B42318` on `#FFFFFF` | 6.57:1 | Pass |
+| `#1D4ED8` on `#FFFFFF` | 6.70:1 | Pass |
+| `#FFFFFF` on `#0F1A2E` | 17.39:1 | Pass |
+| `#062B1C` on `#22B573` | 5.78:1 | Pass (camp marker) |
+| `#2A0A0A` on `#EF4444` | 4.87:1 | Pass (broken marker) |
+
+A browser axe run on the final build reported no serious or critical violations. Status is never colour-only: every state also carries a text label, a line pattern, and/or an icon.
 
 | Map state | Color direction | Shape, pattern, or label |
 | --- | --- | --- |
-| Open | Muted gray-blue | Thin solid line |
-| Caution | Amber | Dotted boundary and warning icon |
-| High risk | Orange | Hatched fill and warning label |
-| Blocked | Red | Cross-hatch, closure bars, and **Blocked** label |
-| New route | Cyan | Solid line and chevrons |
+| Open | White with pale casing | Thin solid line |
+| Caution | Amber | Dotted line and warning label |
+| High risk | Amber | Dashed line and **High risk** label |
+| Blocked | Red | Dashed closure line, **Blocked** tag, and a hazard outline |
+| New route | Orange | Thick solid line with chevrons |
 | Superseded route | Gray | Dashed line and **Previous** label |
 
-Animate only meaningful state changes. Fade the superseded route and draw in the new route within 180–250 ms. Pulse new hazard outlines once. With reduced motion, switch states instantly and retain prominent text and line labels.
+The canvas renderer does not support a cross-hatch fill; hazard areas therefore use a dashed outline, a low-opacity fill, a **Blocked** tag and a pulsing centroid marker. This is a documented rendering deviation, not a data difference. Water and park polygons are not in the bundled `roads.geojson` (roads only), so the map uses a pale, decorative block/gradient base rather than inventing geography.
+
+Animate only meaningful state changes. Fade the superseded route and draw in the new route within 220 ms. Pulse a new hazard once. With reduced motion, switch states instantly and retain prominent text and line labels.
+
+### Layout
+
+At 1280×720 and 1440×900 the shell is a three-column overlay grid: left rail (Relief now + camp coverage), full-bleed map, right rail (entity, decisions, approvals, scorecard), with a centred bottom dock and legend. A compact toggle shrinks the left and right panels and the dock to leave the map visible. The entity card, approvals and scorecard keep their primary actions in the first viewport; the decision feed scrolls inside its card. Panel geometry is asserted in tests and verified with real screenshots.
 
 Tab order follows header, map and road picker, decision feed, approval panel, and scorecard. Enter or Space activates the focused button and Escape cancels a pending road selection. Arrow keys pan a focused map and operate a native picker. Provide a map skip link, visible focus, semantic regions, a list alternative for route and vehicle information, and a polite live region for important state changes.
 

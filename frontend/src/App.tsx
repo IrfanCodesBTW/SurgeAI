@@ -1,23 +1,24 @@
-import { useEffect, useState } from "react";
-import type { RunMode } from "./api/types";
+import { useEffect, useMemo, useState } from "react";
+import type { EdgeRef, RunMode } from "./api/types";
 import { useDashboard } from "./hooks/useDashboard";
 import { useRoads } from "./hooks/useRoads";
-import { Header } from "./components/Header";
+import { roadStates } from "./lib/roads";
+import { edgeKey } from "./lib/edges";
+import { Header, type MapView } from "./components/Header";
 import { StatusBanner } from "./components/StatusBanner";
 import { MapPanel } from "./components/MapPanel";
 import { DecisionFeed } from "./components/DecisionFeed";
 import { ApprovalPanel } from "./components/ApprovalPanel";
-import { ProvenancePanel } from "./components/ProvenancePanel";
 import { Scorecard } from "./components/Scorecard";
+import { EntityCard, ReliefNow } from "./components/ReliefNow";
 
 function AppFooter() {
   return (
     <footer className="app-footer" role="contentinfo">
       <p>
         <strong>Disclosure:</strong> weather and road topology are attributed
-        inputs. Suppliers, vehicles, camps and demonstrated hazards are
-        simulated. ReliefSwarm is a college demonstration, not a live emergency
-        service.
+        inputs. Suppliers, vehicles, camps and demonstrated hazards are simulated.
+        Surge AI is a college demonstration, not a live emergency service.
       </p>
       <p className="footer-right">
         Road data{" "}
@@ -40,7 +41,23 @@ export default function App() {
   const roads = useRoads(state.snapshot?.graph_id ?? null);
   const [scenarioId, setScenarioId] = useState("S2");
   const [mode, setMode] = useState<RunMode>("live_groq");
+  const [mapView, setMapView] = useState<MapView>("live");
+  const [compact, setCompact] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+  const [selectedCampId, setSelectedCampId] = useState<string | null>(null);
+  const [focusEdge, setFocusEdge] = useState<EdgeRef | null>(null);
   const runId = state.snapshot?.run_id ?? null;
+  const autoVehicleId =
+    state.snapshot?.vehicles.find((vehicle) => vehicle.status === "en_route")
+      ?.vehicle_id ?? null;
+  const effectiveVehicleId = selectedVehicleId ?? autoVehicleId;
+  const roadSummary = useMemo(
+    () => roadStates(state.snapshot),
+    [state.snapshot?.hazards, state.snapshot?.routes],
+  );
+  const selectedStatus = state.selectedEdge
+    ? (roadSummary.states.get(edgeKey(state.selectedEdge)) ?? "open")
+    : null;
 
   useEffect(() => {
     const snapshot = state.snapshot;
@@ -64,8 +81,50 @@ export default function App() {
     };
   }, [state.selectedEdge, actions]);
 
+  const clearSelection = () => {
+    actions.selectEdge(null);
+    setSelectedVehicleId(null);
+    setSelectedCampId(null);
+  };
+
+  const selectRoad = (edge: EdgeRef | null) => {
+    actions.selectEdge(edge);
+    if (edge) {
+      setSelectedVehicleId(null);
+      setSelectedCampId(null);
+    }
+  };
+
+  const searchRoad = (edge: EdgeRef) => {
+    actions.selectEdge(edge);
+    setSelectedVehicleId(null);
+    setSelectedCampId(null);
+    setFocusEdge(edge);
+  };
+
+  const selectVehicle = (vehicleId: string | null) => {
+    setSelectedVehicleId(vehicleId);
+    setSelectedCampId(null);
+    actions.selectEdge(null);
+  };
+
+  const selectCamp = (campId: string | null) => {
+    setSelectedCampId(campId);
+    setSelectedVehicleId(null);
+    actions.selectEdge(null);
+  };
+
+  const reviewApprovals = () => {
+    const panel = document.getElementById("approval-panel");
+    panel?.scrollIntoView({ block: "nearest" });
+    const focusable = panel?.querySelector<HTMLElement>(
+      "button, summary, [tabindex]",
+    );
+    focusable?.focus();
+  };
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-compact={compact || undefined}>
       <nav className="skip-links" aria-label="Skip links">
         <a href="#map-panel">Skip to map</a>
         <a href="#decision-feed">Skip to decisions</a>
@@ -77,8 +136,15 @@ export default function App() {
         permissions={permissions}
         scenarioId={scenarioId}
         mode={mode}
+        roads={roads.index.roads}
+        mapView={mapView}
+        compact={compact}
         onScenarioChange={setScenarioId}
         onModeChange={setMode}
+        onMapViewChange={setMapView}
+        onToggleCompact={() => {
+          setCompact((value) => !value);
+        }}
         onStart={() => {
           void actions.startScenario(scenarioId, mode);
         }}
@@ -94,6 +160,9 @@ export default function App() {
         onSpeed={(speed) => {
           void actions.setSpeed(speed);
         }}
+        onSearchRoad={searchRoad}
+        onSearchVehicle={selectVehicle}
+        onSearchCamp={selectCamp}
       />
 
       <StatusBanner
@@ -117,14 +186,20 @@ export default function App() {
           roads={roads.index}
           roadsLoading={roads.loading}
           roadsError={roads.error?.message ?? null}
+          view={mapView}
+          selectedVehicleId={effectiveVehicleId}
+          selectedCampId={selectedCampId}
+          focusEdge={focusEdge}
           onRetryRoads={roads.retry}
-          onSelectEdge={actions.selectEdge}
+          onSelectRoad={selectRoad}
+          onSelectVehicle={selectVehicle}
+          onSelectCamp={selectCamp}
           onFloodEdge={(edge) => {
             void actions.floodEdge(edge);
           }}
         />
 
-        <aside className="side-column" aria-label="Decisions, approvals and sources">
+        <div className="rail-right" aria-label="Entity, decisions and approvals">
           <DecisionFeed
             state={state}
             decisions={state.decisions}
@@ -144,11 +219,27 @@ export default function App() {
               void actions.addMedicalDemand();
             }}
           />
-          <ProvenancePanel state={state} />
-        </aside>
+          <EntityCard
+            state={state}
+            roads={roads.index}
+            selectedEdge={state.selectedEdge}
+            selectedStatus={selectedStatus}
+            selectedVehicleId={effectiveVehicleId}
+            selectedCampId={selectedCampId}
+            onFlood={(edge) => {
+              void actions.floodEdge(edge);
+            }}
+            onClear={clearSelection}
+          />
+        </div>
+
+        <Scorecard state={state} />
+
+        <div className="rail-left" aria-label="Fleet summary">
+          <ReliefNow state={state} onReviewApprovals={reviewApprovals} />
+        </div>
       </main>
 
-      <Scorecard state={state} />
       <AppFooter />
 
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">

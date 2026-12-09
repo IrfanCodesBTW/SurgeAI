@@ -28,8 +28,7 @@ function actualDelivered(items: MetricsItem[] | null | undefined): string {
     if (!item) {
       continue;
     }
-    const unit =
-      item.unit ?? SKU_META[item.item as Sku]?.unit ?? "units";
+    const unit = item.unit ?? SKU_META[item.item as Sku]?.unit ?? "units";
     byUnit.set(
       unit,
       (byUnit.get(unit) ?? 0) + Math.max(0, item.delivered_quantity ?? 0),
@@ -73,89 +72,107 @@ export function Scorecard({ state }: ScorecardProps) {
   return (
     <section
       id="scorecard"
-      className="scorecard"
+      className="floating-card scorecard"
       aria-labelledby="scorecard-heading"
       data-stale={
         state.recovering || state.connection === "reconnecting" || undefined
       }
     >
-      <div className="scorecard-heading">
-        <div className="scorecard-title">
-          <h2 id="scorecard-heading">Scorecard</h2>
-          <span className="chip chip-mini">
+      <div className="card-head">
+        <div>
+          <h2 id="scorecard-heading" className="section-label">
+            Scorecard
+          </h2>
+          <p className="card-sub">
             {showComparison
-              ? `Same-snapshot comparison · ${formatSimClock(comparison?.capture_sim_time_ms)} → ${formatSimClock(comparison?.deadline_sim_time_ms)}`
+              ? `${formatSimClock(comparison?.capture_sim_time_ms)} → ${formatSimClock(comparison?.deadline_sim_time_ms)}`
               : hasFrame
-                ? `Current snapshot · ${formatSimClock(payload?.sim_time_ms)}`
+                ? `Snapshot ${formatSimClock(payload?.sim_time_ms)}`
                 : "No scorecard frame"}
-          </span>
+          </p>
         </div>
-        {state.metricsError ? (
-          <span className="inline-warning" role="status">
-            Metrics unavailable: {state.metricsError.message}
-          </span>
-        ) : null}
+        <details className="score-details">
+          <summary className="score-details-trigger">Details</summary>
+          <div className="score-details-body">
+            <dl className="counter-grid">
+              <div>
+                <dt>Priority-weighted</dt>
+                <dd>{formatPercent(score.weightedFulfilmentPct)}</dd>
+              </div>
+              <div>
+                <dt>Max ETA</dt>
+                <dd>{maxEtaValue}</dd>
+              </div>
+              <div>
+                <dt>Orders placed</dt>
+                <dd>{formatCount(current?.orders_placed)}</dd>
+              </div>
+              <div>
+                <dt>Orders approved</dt>
+                <dd>{formatCount(current?.orders_approved)}</dd>
+              </div>
+              <div>
+                <dt>LLM attempts</dt>
+                <dd>{formatCount(current?.llm_attempts)}</dd>
+              </div>
+              <div>
+                <dt>Valid responses</dt>
+                <dd>{formatCount(current?.llm_valid_responses)}</dd>
+              </div>
+              <div>
+                <dt>Fallbacks</dt>
+                <dd>{formatCount(current?.fallback_decisions)}</dd>
+              </div>
+              <div>
+                <dt>Held orders</dt>
+                <dd>{formatCount(score.heldOrderCount)}</dd>
+              </div>
+            </dl>
+            <p className="score-sub">
+              Actual delivered: {delivered}
+              {showComparison ? " · previous plan → committed plan, same snapshot" : ""}
+            </p>
+            {state.metricsError ? (
+              <p className="inline-warning" role="status">
+                Metrics unavailable: {state.metricsError.message}
+              </p>
+            ) : null}
+          </div>
+        </details>
       </div>
 
-      <div className="scorecard-grid">
-        <article className="score-card score-card-wide">
+      <div className="score-grid">
+        <article className="score-tile score-tile-wide">
           <span className="score-label">
-            {showComparison ? "Projected demand covered" : "Demand covered (actual)"}
+            {showComparison ? "Projected covered" : "Covered (actual)"}
           </span>
           {showComparison ? (
             <div className="score-comparison">
-              <span className="score-before" title="Previous plan on the same frozen snapshot">
+              <span className="score-before">
                 {formatPercent(score.beforeFulfilmentPct)}
               </span>
               <span className="score-arrow" aria-hidden="true">
                 →
               </span>
               <span className="score-value">{formatPercent(score.fulfilmentPct)}</span>
-              {score.deltaPp !== null ? (
-                <span className="score-delta">
-                  {formatPercentagePoints(score.deltaPp)} projected
-                </span>
-              ) : null}
             </div>
           ) : (
             <span className="score-value">{formatPercent(score.fulfilmentPct)}</span>
           )}
           <span className="score-sub">
-            {showComparison
-              ? "Previous plan → committed plan, same hazard and demand snapshot"
-              : "Committed deliveries at this snapshot"}
+            {showComparison && score.deltaPp !== null
+              ? formatPercentagePoints(score.deltaPp)
+              : "Committed deliveries"}
           </span>
         </article>
 
-        <article className="score-card">
-          <span className="score-label">Priority-weighted coverage</span>
-          {showComparison ? (
-            <div className="score-comparison">
-              <span className="score-before">
-                {formatPercent(score.beforeWeightedFulfilmentPct)}
-              </span>
-              <span className="score-arrow" aria-hidden="true">
-                →
-              </span>
-              <span className="score-value">
-                {formatPercent(score.weightedFulfilmentPct)}
-              </span>
-            </div>
-          ) : (
-            <span className="score-value">
-              {formatPercent(score.weightedFulfilmentPct)}
-            </span>
-          )}
-          <span className="score-sub">P1 ×3 · P2 ×2 · P3 ×1, averaged by item</span>
-        </article>
-
-        <article className="score-card">
+        <article className="score-tile">
           <span className="score-label">Unmet demand</span>
           <span className="score-value score-value-small">{unmet}</span>
           <span className="score-sub">Actual delivered: {delivered}</span>
         </article>
 
-        <article className="score-card">
+        <article className="score-tile">
           <span className="score-label">Remaining ETA</span>
           <span
             className={`score-value${etaValue === "Infeasible" ? " is-infeasible" : ""}`}
@@ -166,40 +183,36 @@ export function Scorecard({ state }: ScorecardProps) {
             {showComparison && comparison?.before
               ? `Before ${beforeEtaValue} · `
               : ""}
-            max {maxEtaValue} · {formatCount(score.heldOrderCount)} held
+            max {maxEtaValue}
           </span>
         </article>
 
-        <article className="score-card">
+        <article className="score-tile">
           <span className="score-label">Hazard reroutes</span>
           <span className="score-value">{formatCount(score.hazardRerouteCount)}</span>
           <span className="score-sub">
             {formatCount(score.replanCount)} replan
-            {score.replanCount === 1 ? "" : "s"} · {formatCount(score.heldOrderCount)} held
+            {score.replanCount === 1 ? "" : "s"} · {formatCount(heldCount)} held
           </span>
         </article>
 
-        <article className="score-card">
+        <article className="score-tile">
           <span className="score-label">Replan latency</span>
           <span className="score-value score-value-small">
             {formatDuration(score.lastReplanSimMs)}
           </span>
           <span className="score-sub">
-            last sim · max {formatDuration(score.maxReplanSimMs)} · wall and sim
-            kept separate
+            sim · max {formatDuration(score.maxReplanSimMs)}
           </span>
         </article>
       </div>
 
       {!hasRun ? (
-        <p className="scorecard-empty">
-          Start a scenario to load the current scorecard and same-snapshot
-          comparison.
-        </p>
+        <p className="score-empty">Start a scenario to load the scorecard.</p>
       ) : !hasFrame && !state.loading ? (
-        <p className="scorecard-empty">
-          No scorecard values yet. A projected plan appears after the first
-          committed plan; actual coverage changes only on delivery.
+        <p className="score-empty">
+          Projected coverage appears after the first committed plan; actual
+          coverage changes only on delivery.
         </p>
       ) : null}
     </section>
