@@ -1,0 +1,322 @@
+"""FastAPI commands, snapshots, decisions, metrics, and map assets."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Any, Callable
+
+from fastapi import APIRouter, Header, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+
+from app.api.stream import event_stream
+from app.config import PROJECT_ROOT
+from app.db.store import Store
+from app.models.commands import (
+    BreakdownCommand,
+    DecisionCommand,
+    DemandCommand,
+    FloodRoadCommand,
+    RepairCommand,
+    RoadCommand,
+    RunCommand,
+    ScenarioStartCommand,
+    SpeedCommand,
+    StockoutCommand,
+)
+from app.runtime.engine import ActionResult, Engine
+from app.runtime.errors import ApiError
+
+
+def _fingerprint(method: str, path: str, body: dict[str, Any]) -> str:
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(f"{method}\n{path}\n{canonical}".encode()).hexdigest()
+
+
+def make_router(engine: Engine, store: Store) -> APIRouter:
+    router = APIRouter()
+
+    def run_command(
+        *,
+        scope: str,
+        key: str | None,
+        method: str,
+        path: str,
+        body: dict[str, Any],
+        action: Callable[[], ActionResult],
+        status: int = 200,
+    ) -> JSONResponse:
+        if not key:
+            raise ApiError(
+                "MISSING_IDEMPOTENCY_KEY",
+                "Every command requires an Idempotency-Key header.",
+                status=400,
+            )
+        digest = _fingerprint(method, path, body)
+        with store.locked():
+            existing = store.get_receipt(scope, key)
+            if existing is not None:
+                if existing["body_sha256"] != digest:
+                    raise ApiError(
+                        "IDEMPOTENCY_CONFLICT",
+                        "This Idempotency-Key was used for a different request.",
+                    )
+                return JSONResponse(existing["response"], status_code=existing["status"])
+            result = action()
+            response = result.receipt.model_dump(mode="json")
+            store.save_receipt(
+                scope=scope,
+                key=key,
+                method=method,
+                path=path,
+                body_sha256=digest,
+                status=status,
+                response=response,
+                accepted_seq=result.receipt.accepted_seq,
+                event_id=result.receipt.event_id,
+            )
+            return JSONResponse(response, status_code=status)
+
+    @router.get("/healthz")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "service": "reliefswarm"}
+
+    @router.get("/state")
+    def state() -> dict[str, Any]:
+        return engine.snapshot_projection(engine.get_state())
+
+    @router.get("/decisions")
+    def decisions(
+        run_id: str,
+        after_seq: int = Query(default=0, ge=0),
+        limit: int = Query(default=50, ge=1, le=200),
+    ) -> dict[str, Any]:
+        if engine.get_state(run_id) is None:
+            raise ApiError("UNKNOWN_RUN", "Run not found.", status=404)
+        items = store.decision_rows(run_id, after_seq, limit)
+        return {
+            "run_id": run_id,
+            "items": items,
+            "next_after_seq": items[-1]["seq"] if items else None,
+        }
+
+    @router.get("/metrics")
+    def metrics(run_id: str) -> dict[str, Any]:
+        return engine.metrics_payload(run_id)
+
+    @router.get("/stream")
+    async def stream(
+        request: Request,
+        run_id: str,
+        after_seq: int = Query(default=0, ge=0),
+        last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
+    ) -> StreamingResponse:
+        return StreamingResponse(
+            event_stream(request, store, run_id, after_seq, last_event_id),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+
+    @router.get("/map/roads")
+    def map_roads() -> FileResponse:
+        path = PROJECT_ROOT / "data/graph/roads.geojson"
+        if not path.is_file():
+            raise ApiError("MAP_UNAVAILABLE", "Local road geometry is missing.", status=503)
+        return FileResponse(
+            path,
+            media_type="application/geo+json",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
+    @router.post("/scenarios/{name}/start")
+    def start_scenario(
+        name: str,
+        payload: ScenarioStartCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope="global",
+            key=key,
+            method="POST",
+            path=f"/scenarios/{name}/start",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.start(name, payload),
+        )
+
+    @router.post("/sim/play")
+    def play(
+        payload: RunCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/sim/play",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.play(payload),
+        )
+
+    @router.post("/sim/pause")
+    def pause(
+        payload: RunCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/sim/pause",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.pause(payload),
+        )
+
+    @router.post("/sim/speed")
+    def speed(
+        payload: SpeedCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/sim/speed",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.speed(payload),
+        )
+
+    @router.post("/sim/reset")
+    def reset(
+        payload: RunCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/sim/reset",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.reset(payload),
+        )
+
+    @router.post("/events/flood-road")
+    def flood(
+        payload: FloodRoadCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/flood-road",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.flood(payload),
+            status=202,
+        )
+
+    @router.post("/events/supplier-stockout")
+    def stockout(
+        payload: StockoutCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/supplier-stockout",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.stockout(payload),
+            status=202,
+        )
+
+    @router.post("/events/vehicle-breakdown")
+    def breakdown(
+        payload: BreakdownCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/vehicle-breakdown",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.breakdown(payload),
+            status=202,
+        )
+
+    @router.post("/events/vehicle-repair")
+    def repair(
+        payload: RepairCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/vehicle-repair",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.repair(payload),
+            status=202,
+        )
+
+    @router.post("/events/new-demand")
+    def new_demand(
+        payload: DemandCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/new-demand",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.new_demand(payload),
+            status=202,
+        )
+
+    @router.post("/events/road-clear")
+    def road_clear(
+        payload: RoadCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path="/events/road-clear",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.road_clear(payload),
+            status=202,
+        )
+
+    @router.post("/orders/{order_id}/approve")
+    def approve(
+        order_id: str,
+        payload: DecisionCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path=f"/orders/{order_id}/approve",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.approve_order(payload.run_id, order_id),
+        )
+
+    @router.post("/orders/{order_id}/reject")
+    def reject(
+        order_id: str,
+        payload: DecisionCommand,
+        key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> JSONResponse:
+        return run_command(
+            scope=payload.run_id,
+            key=key,
+            method="POST",
+            path=f"/orders/{order_id}/reject",
+            body=payload.model_dump(mode="json"),
+            action=lambda: engine.reject_order(payload.run_id, order_id),
+        )
+
+    return router
