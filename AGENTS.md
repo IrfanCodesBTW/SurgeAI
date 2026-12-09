@@ -39,3 +39,9 @@ A ticket lists its checkout, allowed files, relevant contract, required patch, a
 - A live flood run succeeds with DeepSeek and a second succeeds with Gemini. The feed traces each actual model response. A separate offline replay works with networking disabled.
 - Active routes exclude blocked directed edges. With no path, preserve a safe hold and expose the reason. Inventory and approvals stay correct across duplicate requests.
 - Deliver the 1280×720 dashboard, verified clean-clone quickstart, rehearsed three-minute demo, and course submission. Label data sources and simulated entities.
+
+<!-- git-first-development:begin -->
+## Git-first development
+
+Read [the contribution workflow](docs/GIT_WORKFLOW.md) before making repository changes. Preserve the existing phase gates. Develop on a descriptive branch, commit validated units as they land, and keep each phase report with its evidence. Stage only related files and leave credentials in the ignored local environment. Confirm authorization and branch policy before remote writes.
+<!-- git-first-development:end -->
