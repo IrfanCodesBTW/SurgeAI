@@ -1,0 +1,131 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.50kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 ...
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+#3 DONE 2.1s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 2.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/8] FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+#5 resolve ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58 0.0s done
+#5 DONE 0.0s
+
+#6 [frontend-build 1/6] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#6 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 5.62MB 0.0s done
+#7 DONE 0.0s
+
+#8 [frontend-build 2/6] WORKDIR /build/frontend
+#8 CACHED
+
+#9 [frontend-build 3/6] COPY frontend/package.json frontend/package-lock.json ./
+#9 CACHED
+
+#10 [frontend-build 4/6] RUN npm ci
+#10 CACHED
+
+#11 [stage-1 2/8] WORKDIR /app
+#11 CACHED
+
+#12 [stage-1 3/8] COPY README.md ./
+#12 DONE 0.0s
+
+#13 [frontend-build 5/6] COPY frontend/ ./
+#13 DONE 0.0s
+
+#14 [stage-1 4/8] COPY backend/ ./backend/
+#14 DONE 0.0s
+
+#15 [frontend-build 6/6] RUN npm run build
+#15 ...
+
+#16 [stage-1 5/8] COPY data/ ./data/
+#16 DONE 0.0s
+
+#15 [frontend-build 6/6] RUN npm run build
+#15 0.137 
+#15 0.137 > surge-ai-dashboard@0.0.0 build
+#15 0.137 > npm run typecheck && vite build
+#15 0.137 
+#15 0.195 
+#15 0.195 > surge-ai-dashboard@0.0.0 typecheck
+#15 0.195 > tsc --noEmit
+#15 0.195 
+#15 1.667 vite v8.4.2 building client environment for production...
+#15 1.673 transforming...
+#15 1.788 ✓ 44 modules transformed.
+#15 1.805 rendering chunks...
+#15 1.833 computing gzip size...
+#15 1.837 dist/index.html                                       0.72 kB │ gzip:   0.41 kB
+#15 1.837 dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+#15 1.837 dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+#15 1.837 dist/assets/index-CKNjcSJn.css                       68.63 kB │ gzip:  17.42 kB
+#15 1.837 dist/assets/index-Bil7Wv0u.js                       478.11 kB │ gzip: 143.14 kB
+#15 1.837 
+#15 1.837 ✓ built in 169ms
+#15 DONE 1.9s
+
+#17 [stage-1 6/8] COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+#17 DONE 0.0s
+
+#18 [stage-1 7/8] RUN cd backend && uv sync --locked --no-dev
+#18 0.145 Using CPython 3.12.12 interpreter at: /usr/local/bin/python3.12
+#18 0.145 Creating virtual environment at: .venv
+#18 0.150 Resolved 124 packages in 0.62ms
+#18 0.946 Downloading pydantic-core (2.0MiB)
+#18 0.948 Downloading networkx (2.0MiB)
+#18 12.99  Downloaded pydantic-core
+#18 13.03  Downloaded networkx
+#18 13.03 Prepared 20 packages in 12.88s
+#18 13.09 Installed 20 packages in 54ms
+#18 13.09  + annotated-doc==0.0.7
+#18 13.09  + annotated-types==0.8.0
+#18 13.09  + anyio==4.16.0
+#18 13.09  + certifi==2026.11.20
+#18 13.09  + click==8.5.1
+#18 13.09  + fastapi==0.166.0
+#18 13.09  + h11==0.16.0
+#18 13.09  + httpcore==1.0.9
+#18 13.09  + httpx==0.29.0
+#18 13.09  + idna==3.21
+#18 13.09  + networkx==3.7
+#18 13.09  + opentelemetry-api==1.45.2
+#18 13.09  + pydantic==2.14.4
+#18 13.09  + pydantic-core==2.50.5
+#18 13.09  + pydantic-settings==2.16.4
+#18 13.09  + python-dotenv==1.2.4
+#18 13.09  + starlette==1.10.0
+#18 13.09  + typing-extensions==4.16.0
+#18 13.09  + typing-inspection==0.4.5
+#18 13.09  + uvicorn==0.56.0
+#18 DONE 13.1s
+
+#19 [stage-1 8/8] RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser     && mkdir -p /app/state     && chown -R appuser:appuser /app/state
+#19 0.095 useradd warning: appuser's uid 10001 is greater than SYS_UID_MAX 999
+#19 DONE 0.1s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 0.3s done
+#20 exporting manifest sha256:3904ea4e7abda676406b16c4b9b3565c2ec8c27c6591f49d6849501a84d8043d done
+#20 exporting config sha256:9199bbace99ca6bb831b2678a96d27a1b358733a84e8ef9e3491560e56dbacc4 done
+#20 exporting attestation manifest sha256:b66720030943d05b95508b3e66ea2ac862a0cd5753519b3b59ca303994570572 done
+#20 exporting manifest list sha256:b1e380cb1a54461a4440783a2d89836c6de73cdf911b1068695e7d50c478f920 done
+#20 naming to docker.io/library/surge-ai:round2 done
+#20 unpacking to docker.io/library/surge-ai:round2
+#20 unpacking to docker.io/library/surge-ai:round2 0.2s done
+#20 DONE 0.5s

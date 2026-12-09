@@ -1,0 +1,5 @@
+surge-ai-1  | INFO:     Started server process [11]
+surge-ai-1  | INFO:     Waiting for application startup.
+surge-ai-1  | INFO:     Application startup complete.
+surge-ai-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+surge-ai-1  | INFO:     127.0.0.1:43238 - "GET /healthz HTTP/1.1" 200 OK

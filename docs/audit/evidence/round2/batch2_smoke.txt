@@ -1,0 +1,10 @@
+PASS readyz http://127.0.0.1:8010/readyz
+PASS index served
+PASS state schema
+PASS start S2 offline_sim run=7413dbbb-dcf0-461a-80dc-81a4c3489439
+PASS flood created a hazard and an active route
+PASS decisions recorded: 9
+PASS SSE stream emitted an event
+PASS replay is provider-free
+PASS replay rejects mutations with 409
+SMOKE PASS

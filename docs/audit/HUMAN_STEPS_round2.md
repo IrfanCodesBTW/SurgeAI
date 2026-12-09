@@ -4,16 +4,22 @@ None of these are marked done. Commands assume the repository root and an authen
 
 ## 1. Review and publish the branches
 
+Round 2 commits are separated by batch on `fix/batch-1-truth` and `fix/batch-2-security`; Batches 3–6 are clearly separated commits on top of the batch-2 branch. No round 2 branch has been pushed.
+
 ```sh
-git switch fix/batch-1-truth
-git log --oneline main..HEAD
-git status --short          # must be empty
+git log --oneline a97f8e6..HEAD
+git status --short          # must be empty after the docs commit
 make check
-git push -u origin fix/batch-1-truth
-gh pr create --base main --head fix/batch-1-truth --fill
+git branch fix/batch-3-efficiency bc81fae
+git branch fix/batch-4-google 4df89e3
+git branch fix/batch-5-weather c55af3e
+git branch fix/batch-6-testing 6a5cf2c
+# Push and open PRs only after reviewing each branch.
+git push -u origin fix/batch-2-security
+gh pr create --base main --head fix/batch-2-security --fill
 ```
 
-Repeat for each `fix/batch-N-*` branch after its gate passes, then merge in order. `origin/main` was already at `a97f8e6` before round 2; confirm whether the earlier push was intentional.
+`origin/main` was already at `a97f8e6` before round 2; confirm whether that earlier push was intentional.
 
 ## 2. Protect `main`
 

@@ -1,0 +1,31 @@
+{
+  "round": 2,
+  "assumption": "overall = unweighted mean of 7 parameters",
+  "scores": {
+    "code_quality": 78,
+    "security": 86,
+    "efficiency": 68,
+    "testing": 83,
+    "accessibility": 86,
+    "alignment": 75,
+    "google_services": 64
+  },
+  "overall": 77,
+  "unverified_items": [
+    "a full live Gemini S2 dashboard run was not executed in this round; live preflight passed and earlier stored evidence exists",
+    "Cloud Run is documented but not deployed",
+    "axe color-contrast is incomplete over translucent cards; token pairs were computed manually",
+    "the three-minute demo timing was not rehearsed"
+  ],
+  "regressions_vs_previous": [],
+  "deltas": {
+    "code_quality": 5,
+    "security": 12,
+    "efficiency": 12,
+    "testing": 9,
+    "accessibility": 8,
+    "alignment": 8,
+    "google_services": 28,
+    "overall": 12
+  }
+}

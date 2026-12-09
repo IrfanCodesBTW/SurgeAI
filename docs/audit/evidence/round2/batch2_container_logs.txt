@@ -1,0 +1,19 @@
+INFO:     Started server process [11]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     192.168.65.1:24256 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.65.1:53749 - "GET /readyz HTTP/1.1" 200 OK
+INFO:     192.168.65.1:20898 - "GET / HTTP/1.1" 200 OK
+INFO:     192.168.65.1:50717 - "GET /state HTTP/1.1" 200 OK
+INFO:     192.168.65.1:22598 - "POST /scenarios/S2/start HTTP/1.1" 200 OK
+INFO:     192.168.65.1:63021 - "POST /events/flood-road HTTP/1.1" 202 Accepted
+INFO:     192.168.65.1:65166 - "POST /sim/play HTTP/1.1" 200 OK
+INFO:     192.168.65.1:56559 - "GET /state?run_id=7413dbbb-dcf0-461a-80dc-81a4c3489439 HTTP/1.1" 200 OK
+INFO:     192.168.65.1:25645 - "GET /decisions?run_id=7413dbbb-dcf0-461a-80dc-81a4c3489439&after_seq=0&limit=50 HTTP/1.1" 200 OK
+INFO:     192.168.65.1:32741 - "GET /stream?run_id=7413dbbb-dcf0-461a-80dc-81a4c3489439&after_seq=0 HTTP/1.1" 200 OK
+INFO:     192.168.65.1:29563 - "POST /scenarios/S2/start HTTP/1.1" 200 OK
+INFO:     192.168.65.1:33119 - "POST /sim/play HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46506 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     192.168.65.1:17353 - "GET /metrics?run_id=ce432c90-e2a1-4786-809b-ff04f3fef303 HTTP/1.1" 200 OK
+INFO:     192.168.65.1:65236 - "POST /events/flood-road HTTP/1.1" 409 Conflict

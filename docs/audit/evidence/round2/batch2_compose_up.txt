@@ -1,0 +1,93 @@
+ Image surge-ai:local Pulling 
+ Image surge-ai:local pull access denied for surge-ai, repository does not exist or may require 'docker login' 
+ Image surge-ai:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 664B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.50kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 ...
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+#4 DONE 0.8s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 1.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 268B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/8] FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+#6 resolve ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58 0.0s done
+#6 DONE 0.0s
+
+#7 [frontend-build 1/6] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#7 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 7.96kB done
+#8 DONE 0.0s
+
+#9 [stage-1 4/8] COPY backend/ ./backend/
+#9 CACHED
+
+#10 [frontend-build 5/6] COPY frontend/ ./
+#10 CACHED
+
+#11 [stage-1 3/8] COPY README.md ./
+#11 CACHED
+
+#12 [stage-1 5/8] COPY data/ ./data/
+#12 CACHED
+
+#13 [stage-1 7/8] RUN cd backend && uv sync --locked --no-dev
+#13 CACHED
+
+#14 [stage-1 2/8] WORKDIR /app
+#14 CACHED
+
+#15 [frontend-build 3/6] COPY frontend/package.json frontend/package-lock.json ./
+#15 CACHED
+
+#16 [frontend-build 2/6] WORKDIR /build/frontend
+#16 CACHED
+
+#17 [frontend-build 6/6] RUN npm run build
+#17 CACHED
+
+#18 [frontend-build 4/6] RUN npm ci
+#18 CACHED
+
+#19 [stage-1 6/8] COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+#19 CACHED
+
+#20 [stage-1 8/8] RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser     && mkdir -p /app/state     && chown -R appuser:appuser /app/state
+#20 CACHED
+
+#21 exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:5774a8b543176e162e005c925aca730c6a5fbec52791240a18ae3f1f58d7f58f done
+#21 exporting config sha256:925cb5f27f39aa2262036fc2eb9c2aecf6fb78a1cec4bdfc8d89403555c2939f done
+#21 exporting attestation manifest sha256:959a9d53687ad42e2f0a8097865f3424f65757e36f08f5bfdc2da078bdd2ac7e done
+#21 exporting manifest list sha256:8289eb242fbb9acff736fe18c283ba5ccd524f9ce89a8e8a00d1b767e9f057f5 done
+#21 naming to docker.io/library/surge-ai:local done
+#21 unpacking to docker.io/library/surge-ai:local done
+#21 DONE 0.0s
+
+#22 resolving provenance for metadata file
+#22 DONE 0.0s
+ Image surge-ai:local Built 
+ Network emergencyresponsesupplychainswarm_default Creating 
+ Network emergencyresponsesupplychainswarm_default Creating 
+ Network emergencyresponsesupplychainswarm_default Created 
+ Network emergencyresponsesupplychainswarm_default Created 
+ Container emergencyresponsesupplychainswarm-surge-ai-1 Creating 
+ Container emergencyresponsesupplychainswarm-surge-ai-1 Created 
+ Container emergencyresponsesupplychainswarm-surge-ai-1 Starting 
+ Container emergencyresponsesupplychainswarm-surge-ai-1 Started 
