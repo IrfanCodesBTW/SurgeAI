@@ -123,6 +123,10 @@ Images are tagged with the commit SHA. Re-deploying a previous tag is also a val
 
 Do not store a service-account JSON key in GitHub. Create a workload identity pool and provider, then let the deploy workflow impersonate a deploy service account. The exact `gcloud iam workload-identity-pools ...` commands and the `google-github-actions/auth` step belong in [the human steps](release/HUMAN_STEPS.md); they require project-owner access.
 
+## Vercel frontend (split deploy)
+
+Vercel can host the compiled dashboard but not this API: the simulation worker, long-lived SSE and SQLite need a long-running instance. Deploy the API here or on Render/Fly, set `CORS_ORIGINS` to the Vercel origin, and set `VITE_API_BASE_URL` on Vercel. Full steps, preview-origin handling and local verification: [Vercel deployment](VERCEL.md).
+
 ## Docker Compose (secondary target)
 
 The same image runs on any Docker host or VPS:

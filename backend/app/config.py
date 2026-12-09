@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     app_env: Literal["development", "production"] = "development"
     cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+    cors_origin_regex: str | None = None
     rate_limit_per_minute: Annotated[int, Field(ge=0)] = 60
     max_request_bytes: Annotated[int, Field(ge=1024)] = 65_536
     max_sse_connections: Annotated[int, Field(ge=0)] = 8

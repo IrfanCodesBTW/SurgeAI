@@ -63,3 +63,24 @@ def test_cors_origins_come_from_configuration(tmp_path: Path) -> None:
         )
         assert allowed.headers.get("access-control-allow-origin") == "https://demo.example"
         assert denied.headers.get("access-control-allow-origin") is None
+
+
+def test_vercel_preview_origin_and_stream_headers_are_allowed(tmp_path: Path) -> None:
+    with _client(
+        tmp_path, cors_origin_regex=r"https://.*\.vercel\.app"
+    ) as client:
+        response = client.options(
+            "/stream",
+            headers={
+                "Origin": "https://surge-ai-preview.vercel.app",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "cache-control,last-event-id",
+            },
+        )
+        assert (
+            response.headers.get("access-control-allow-origin")
+            == "https://surge-ai-preview.vercel.app"
+        )
+        allowed = response.headers.get("access-control-allow-headers", "").lower()
+        assert "cache-control" in allowed
+        assert "last-event-id" in allowed

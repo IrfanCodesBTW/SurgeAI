@@ -28,7 +28,7 @@ make deploy     # build the image, start the same-origin service, open :8000
 make smoke      # readiness, S2 reroute, SSE, provider-free replay
 ```
 
-The container runs as a non-root user, honours `PORT`, and is ready for Cloud Run. See [deployment](docs/DEPLOYMENT.md) for the full Cloud Run path, SQLite/SSE caveats and rollback.
+The container runs as a non-root user, honours `PORT`, and is ready for Cloud Run. The frontend can also be hosted on Vercel against a long-lived API. See [deployment](docs/DEPLOYMENT.md) and [Vercel](docs/VERCEL.md) for the Cloud Run path, split deploy, SQLite/SSE caveats and rollback.
 
 ## What is implemented
 
