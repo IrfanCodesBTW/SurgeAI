@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.models.domain import EdgeRef
 from app.models.enums import RunMode, SimSpeed, Sku
 
+RunId = Annotated[str, Field(min_length=1, max_length=64)]
+
 
 class CommandModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -29,48 +31,48 @@ class ScenarioStartCommand(CommandModel):
 
 
 class RunCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
 
 
 class SpeedCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     speed: SimSpeed
 
 
 class FloodRoadCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     edge: EdgeRef
     edges: list[EdgeRef] | None = None
 
 
 class StockoutCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     supplier_id: str = Field(min_length=1)
     sku: Sku
     available_quantity: Annotated[int, Field(strict=True, ge=0)] = 0
 
 
 class BreakdownCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     vehicle_id: str = Field(min_length=1)
 
 
 class RepairCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     vehicle_id: str = Field(min_length=1)
 
 
 class DemandCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     camp_id: str = Field(min_length=1)
     sku: Sku
     quantity: Annotated[int, Field(strict=True, gt=0)]
 
 
 class RoadCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId
     edge: EdgeRef
 
 
 class DecisionCommand(CommandModel):
-    run_id: str = Field(min_length=1)
+    run_id: RunId

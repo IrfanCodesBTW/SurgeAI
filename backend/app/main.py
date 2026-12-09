@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.limits import ConnectionLimiter, RateLimiter
 from app.api.routes import make_router
 from app.config import Settings
 from app.db.store import Store
@@ -48,6 +49,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.store = store
     app.state.engine = engine
+    rate_limiter = RateLimiter(settings.rate_limit_per_minute)
+    sse_limiter = ConnectionLimiter(settings.max_sse_connections)
+    app.state.rate_limiter = rate_limiter
+    app.state.sse_limiter = sse_limiter
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
@@ -57,6 +62,37 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def production_headers(request: Request, call_next: Any) -> Any:
+        length = request.headers.get("content-length")
+        if length is not None:
+            try:
+                too_large = int(length) > settings.max_request_bytes
+            except ValueError:
+                too_large = True
+            if too_large:
+                return JSONResponse(
+                    {
+                        "error": {
+                            "code": "REQUEST_TOO_LARGE",
+                            "message": "Request body exceeds the configured limit.",
+                            "details": {"max_bytes": settings.max_request_bytes},
+                        }
+                    },
+                    status_code=413,
+                )
+        if request.method == "POST":
+            client = request.client.host if request.client else "unknown"
+            if not rate_limiter.allow(client):
+                return JSONResponse(
+                    {
+                        "error": {
+                            "code": "RATE_LIMITED",
+                            "message": "Too many commands; retry after the window.",
+                            "details": {},
+                        }
+                    },
+                    status_code=429,
+                    headers={"Retry-After": str(rate_limiter.retry_after_seconds(client))},
+                )
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -113,7 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             status_code=404,
         )
 
-    app.include_router(make_router(engine, store))
+    app.include_router(make_router(engine, store, sse_limiter))
     frontend_dist = Path(
         settings.frontend_dist
         if settings.frontend_dist is not None

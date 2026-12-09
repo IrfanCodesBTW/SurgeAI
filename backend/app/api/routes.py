@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Callable
+import re
+from collections.abc import AsyncIterator
+from typing import Annotated, Any, Callable
 
-from fastapi import APIRouter, Header, Query, Request
+from fastapi import APIRouter, Header, Path, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 
+from app.api.limits import ConnectionLimiter
 from app.api.stream import event_stream
 from app.config import PROJECT_ROOT
 from app.db.store import Store
@@ -33,7 +36,12 @@ def _fingerprint(method: str, path: str, body: dict[str, Any]) -> str:
     return hashlib.sha256(f"{method}\n{path}\n{canonical}".encode()).hexdigest()
 
 
-def make_router(engine: Engine, store: Store) -> APIRouter:
+IDEMPOTENCY_PATTERN = re.compile(r"^[A-Za-z0-9._:-]+$")
+
+
+def make_router(
+    engine: Engine, store: Store, sse_limiter: ConnectionLimiter | None = None
+) -> APIRouter:
     router = APIRouter()
 
     def run_command(
@@ -50,6 +58,15 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
             raise ApiError(
                 "MISSING_IDEMPOTENCY_KEY",
                 "Every command requires an Idempotency-Key header.",
+                status=400,
+            )
+        if (
+            len(key) > engine.settings.max_idempotency_key_length
+            or IDEMPOTENCY_PATTERN.fullmatch(key) is None
+        ):
+            raise ApiError(
+                "INVALID_IDEMPOTENCY_KEY",
+                "Idempotency-Key must be at most 128 URL-safe characters.",
                 status=400,
             )
         digest = _fingerprint(method, path, body)
@@ -148,8 +165,25 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
                 raise ApiError(
                     "INVALID_CURSOR", "Last-Event-ID must be a nonnegative integer.", status=400
                 ) from error
+        if sse_limiter is not None and not sse_limiter.try_acquire():
+            raise ApiError(
+                "TOO_MANY_STREAMS",
+                "Too many concurrent event streams on this instance.",
+                status=503,
+            )
+
+        async def limited_stream() -> AsyncIterator[str]:
+            try:
+                async for chunk in event_stream(
+                    request, store, run_id, after_seq, last_event_id
+                ):
+                    yield chunk
+            finally:
+                if sse_limiter is not None:
+                    sse_limiter.release()
+
         return StreamingResponse(
-            event_stream(request, store, run_id, after_seq, last_event_id),
+            limited_stream(),
             media_type="text/event-stream",
             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
@@ -167,7 +201,7 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
 
     @router.post("/scenarios/{name}/start")
     def start_scenario(
-        name: str,
+        name: Annotated[str, Path(min_length=1, max_length=32)],
         payload: ScenarioStartCommand,
         key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> JSONResponse:
@@ -328,7 +362,7 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
 
     @router.post("/orders/{order_id}/approve")
     def approve(
-        order_id: str,
+        order_id: Annotated[str, Path(min_length=1, max_length=64)],
         payload: DecisionCommand,
         key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> JSONResponse:
@@ -343,7 +377,7 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
 
     @router.post("/orders/{order_id}/reject")
     def reject(
-        order_id: str,
+        order_id: Annotated[str, Path(min_length=1, max_length=64)],
         payload: DecisionCommand,
         key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> JSONResponse:
