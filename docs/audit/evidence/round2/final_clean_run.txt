@@ -1,0 +1,433 @@
+== clean worktree ==
+24e00dc
+== make setup ==
+uv sync --project backend --locked
+Using CPython 3.12.16
+Creating virtual environment at: backend/.venv
+Resolved 124 packages in 2ms
+Installed 58 packages in 90ms
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + ast-serialize==0.13.1
+ + boolean-py==5.0
+ + cachecontrol==0.15.0
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + coverage==7.18.0
+ + cyclonedx-python-lib==11.14.0
+ + defusedxml==0.7.1
+ + fastapi==0.166.0
+ + filelock==4.4.1
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + idna==3.21
+ + iniconfig==2.3.1
+ + librt==0.17.0
+ + license-expression==30.4.4
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + msgpack==1.2.4
+ + mypy==2.4.1
+ + mypy-extensions==1.2.0
+ + networkx==3.7
+ + opentelemetry-api==1.45.2
+ + packageurl-python==0.17.6
+ + packaging==26.4
+ + pathspec==1.1.1
+ + pip==26.3
+ + pip-api==0.0.35
+ + pip-audit==2.10.1
+ + pip-requirements-parser==32.0.1
+ + platformdirs==4.14.10
+ + pluggy==1.7.0
+ + py-serializable==2.2.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydantic-settings==2.16.4
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.2.0
+ + pytest-asyncio==1.5.0
+ + pytest-cov==7.1.0
+ + python-dotenv==1.2.4
+ + requests==2.34.2
+ + rich==15.0.0
+ + ruff==0.17.6
+ + sortedcontainers==2.4.0
+ + starlette==1.10.0
+ + tomli==2.5.0
+ + tomli-w==1.2.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+ + uvicorn==0.56.0
+npm --prefix frontend ci
+
+added 118 packages, and audited 125 packages in 1s
+
+24 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+setup_exit=0
+== make check ==
+uv lock --project backend --check
+Resolved 124 packages in 2ms
+cd backend && uv run --locked --no-sync ruff check --no-cache app tests
+All checks passed!
+cd backend && uv run --locked --no-sync mypy
+Success: no issues found in 39 source files
+/Library/Developer/CommandLineTools/usr/bin/make test
+cd backend && uv run --locked --no-sync pytest --cov=app --cov-report=term-missing --cov-fail-under=75
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /private/var/folders/nz/lhtjd2213b1bll5kk11xbkxm0000gn/T/surge-clean-r2/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.10, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 65 items
+
+tests/test_adapter.py .....                                              [  7%]
+tests/test_agents.py .....                                               [ 15%]
+tests/test_api.py .........                                              [ 29%]
+tests/test_bound_s2.py ..                                                [ 32%]
+tests/test_data.py ..                                                    [ 35%]
+tests/test_events.py ....                                                [ 41%]
+tests/test_limits.py .....                                               [ 49%]
+tests/test_readiness.py ......                                           [ 58%]
+tests/test_replay.py .                                                   [ 60%]
+tests/test_replay_playback.py .                                          [ 61%]
+tests/test_routing.py .......                                            [ 72%]
+tests/test_scaffold.py .                                                 [ 73%]
+tests/test_scenarios.py ..........                                       [ 89%]
+tests/test_static.py .                                                   [ 90%]
+tests/test_stream.py ...                                                 [ 95%]
+tests/test_weather.py ...                                                [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /private/var/folders/nz/lhtjd2213b1bll5kk11xbkxm0000gn/T/surge-clean-r2/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+app/__init__.py                    0      0   100%
+app/agents/__init__.py             0      0   100%
+app/agents/roles.py               35      0   100%
+app/api/__init__.py                0      0   100%
+app/api/limits.py                 56      5    91%   32, 49, 66, 69, 75
+app/api/routes.py                128     18    86%   113, 134, 136, 163, 169, 193-196, 236, 264, 293, 308, 323, 338, 353, 369, 384
+app/api/stream.py                 42     12    71%   27, 32, 40, 45, 47-48, 53-58
+app/config.py                     43      0   100%
+app/db/__init__.py                 0      0   100%
+app/db/store.py                  107      6    94%   147-149, 247-249
+app/llm/__init__.py                0      0   100%
+app/llm/adapter.py               128     68    47%   101, 119-156, 161-173, 218-286
+app/llm/preflight.py             109    109     0%   3-216
+app/llm/schemas.py                11      0   100%
+app/main.py                       83      2    98%   76-77
+app/models/__init__.py             0      0   100%
+app/models/commands.py            50      1    98%   20
+app/models/domain.py             258      7    97%   36, 38, 54, 114, 136, 160, 237
+app/models/enums.py               22      0   100%
+app/models/events.py              35      2    94%   118, 131
+app/models/responses.py           38      0   100%
+app/models/seed.py                73      4    95%   32, 34, 52, 70
+app/runtime/__init__.py            0      0   100%
+app/runtime/engine.py            754    126    83%   162, 287-288, 307, 310-311, 373, 402-404, 408-410, 499, 585, 624-628, 635, 649, 672-673, 706, 741-742, 786-790, 925, 927, 962-965, 1037, 1116, 1202, 1222, 1323, 1333, 1429, 1457, 1657-1692, 1695-1729, 1732-1745, 1753, 1790-1808, 1821, 1835-1880, 1894, 1900, 1985, 1989, 1993, 1996, 2056, 2069, 2073
+app/runtime/errors.py             11      0   100%
+app/runtime/metrics.py           110      6    95%   105, 120, 124, 128, 131, 182
+app/runtime/registry.py            6      0   100%
+app/runtime/state.py              55      0   100%
+app/runtime/worker.py             27      8    70%   26-31, 34-36
+app/sim/__init__.py                0      0   100%
+app/sim/movement.py               76     13    83%   26, 44-49, 56, 58, 61, 72, 79-80
+app/sim/record.py                 59     59     0%   3-108
+app/sim/replay.py                 28      7    75%   18, 21, 23, 32, 34, 36, 38
+app/sim/scenarios.py             134      2    99%   117, 257
+app/tools/__init__.py              0      0   100%
+app/tools/graph.py               100      6    94%   45-46, 53, 75, 115, 117
+app/tools/study_graph.py         152    152     0%   3-280
+app/tools/validate_data.py        67     17    75%   19, 26, 28, 34, 36, 38, 45, 52, 55, 57, 59, 62, 69, 72, 79, 86, 100
+app/tools/weather_fixture.py      54     54     0%   3-86
+------------------------------------------------------------
+TOTAL                           2851    684    76%
+Required test coverage of 75% reached. Total coverage: 76.01%
+======================== 65 passed, 1 warning in 7.08s =========================
+npm --prefix frontend run test
+
+> surge-ai-dashboard@0.0.0 test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /private/var/folders/nz/lhtjd2213b1bll5kk11xbkxm0000gn/T/surge-clean-r2/frontend
+      Coverage enabled with v8
+
+
+ Test Files  11 passed (11)
+      Tests  69 passed (69)
+   Start at  15:16:56
+   Duration  1.16s (environment 58%, setup 15%, tests 12%, transform 9%, worker 4%, import 2%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   45.54 |    41.14 |   44.87 |   45.71 |                   
+ src               |   49.48 |    61.53 |   34.37 |      50 |                   
+  App.tsx          |   51.61 |       64 |   34.37 |   52.22 | ...45-150,173-269 
+  main.tsx         |       0 |        0 |     100 |       0 | 7-13              
+ src/api           |   48.98 |    41.09 |   52.85 |   49.18 |                   
+  client.ts        |   70.83 |    51.48 |   72.72 |   71.57 | ...31,351,385,395 
+  normalize.ts     |   34.22 |     35.6 |   43.75 |   34.22 | ...53,457,489,521 
+ src/components    |   28.77 |    27.65 |   31.01 |   28.77 |                   
+  ...ovalPanel.tsx |   91.66 |    74.73 |    87.5 |   91.17 | 113-114,188       
+  DecisionFeed.tsx |   26.66 |     27.9 |    12.5 |   26.66 | ...1,28-30,53-155 
+  Header.tsx       |   53.57 |    38.96 |   53.12 |   52.77 | ...67-332,350,465 
+  MapPanel.tsx     |    61.7 |    32.78 |    40.9 |   63.04 | ...17,233,335-336 
+  MapView.tsx      |       0 |        0 |       0 |       0 | 34-797            
+  ...ancePanel.tsx |   66.66 |    37.68 |      50 |   66.66 | 21-25,40,197-198  
+  ReliefNow.tsx    |    37.5 |    24.32 |   15.62 |      40 | ...98-400,403,407 
+  RoadPicker.tsx   |   27.83 |    11.76 |      28 |   28.12 | ...45-185,214-303 
+  Scorecard.tsx    |   66.66 |    42.64 |      40 |   66.66 | 28-32,40-42,58-61 
+  StatusBanner.tsx |     100 |    53.65 |     100 |     100 | 18-20,28-104      
+ src/components/ui |     100 |    70.96 |     100 |     100 |                   
+  primitives.tsx   |     100 |    70.96 |     100 |     100 | ...91,105,142-189 
+ src/hooks         |   39.29 |    26.86 |   28.84 |   39.52 |                   
+  useDashboard.ts  |   40.57 |    32.18 |   18.91 |   41.04 | ...89,493,497,503 
+  ...ventStream.ts |   12.28 |      7.5 |   28.57 |   12.28 | 27-28,61-136      
+  useRoads.ts      |      92 |    71.42 |      75 |   95.65 | 41                
+ src/lib           |   70.54 |    67.53 |   74.07 |   70.62 |                   
+  edges.ts         |    42.3 |    34.04 |   42.85 |    42.3 | ...31,35-39,52-64 
+  format.ts        |      62 |     61.6 |      68 |   61.85 | ...69,281,290-325 
+  metrics.ts       |    91.3 |    88.52 |     100 |    90.9 | 13,25             
+  ...ailability.ts |   66.66 |    35.89 |     100 |   65.51 | ...59,66,74,84-91 
+  provenance.ts    |   94.73 |     90.9 |     100 |   94.73 | 27                
+  roads.ts         |   73.79 |    68.14 |   69.23 |   74.46 | ...43,351,365-373 
+  sse.ts           |   70.58 |     62.5 |   88.88 |   70.58 | ...50,158,171-187 
+ src/state         |   64.63 |     49.6 |      80 |   64.63 |                   
+  ...ardReducer.ts |   64.63 |     49.6 |      80 |   64.63 | ...93,413,429-438 
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 45.54% ( 879/1930 )
+Branches     : 41.14% ( 952/2314 )
+Functions    : 44.87% ( 197/439 )
+Lines        : 45.71% ( 865/1892 )
+================================================================================
+npm --prefix frontend run build
+
+> surge-ai-dashboard@0.0.0 build
+> npm run typecheck && vite build
+
+
+> surge-ai-dashboard@0.0.0 typecheck
+> tsc --noEmit
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 45 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.41 kB
+dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+dist/assets/index-CNooSy7k.css                       68.73 kB │ gzip: 17.44 kB
+dist/assets/MapPanel-BIuYnyOv.js                    171.56 kB │ gzip: 50.52 kB
+dist/assets/index-B1r7Kq19.js                       308.91 kB │ gzip: 94.16 kB
+
+✓ built in 110ms
+python3 scripts/check_bundle.py
+MapPanel-BIuYnyOv.js: 171564 bytes
+index-B1r7Kq19.js: 308916 bytes
+bundle check passed: 2 chunk(s), max 350000 bytes
+python3 scripts/check_contrast.py
+PASS 17.39:1  ink on card
+PASS 15.72:1  text on card
+PASS  6.01:1  muted on card
+PASS  5.03:1  muted-2 on card
+PASS  5.75:1  orange-ink on card
+PASS  5.93:1  amber on card
+PASS  5.37:1  green on card
+PASS  6.57:1  red on card
+PASS  6.70:1  blue on card
+PASS 17.39:1  white on navy
+/Library/Developer/CommandLineTools/usr/bin/make data-check
+cd backend && uv run --locked --no-sync python -m app.tools.validate_data
+{
+  "graph_load_ms": 566,
+  "graph_nodes": 25847,
+  "graph_edges": 47401,
+  "supplier_count": 4,
+  "camp_count": 5,
+  "vehicle_count": 6,
+  "weather_samples": 24
+}
+check_exit=0
+== docker build ==
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.50kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+#2 DONE 2.4s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 3.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 268B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/8] FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58
+#5 resolve ghcr.io/astral-sh/uv:python3.12-bookworm-slim@sha256:e5b65587bce7de595f299855d7385fe7fca39b8a74baa261ba1b7147afa78e58 0.0s done
+#5 DONE 0.0s
+
+#6 [frontend-build 1/6] FROM docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+#6 resolve docker.io/library/node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 38.17MB 0.2s done
+#7 DONE 0.2s
+
+#8 [frontend-build 2/6] WORKDIR /build/frontend
+#8 CACHED
+
+#9 [stage-1 2/8] WORKDIR /app
+#9 CACHED
+
+#10 [stage-1 3/8] COPY README.md ./
+#10 DONE 0.0s
+
+#11 [frontend-build 3/6] COPY frontend/package.json frontend/package-lock.json ./
+#11 DONE 0.0s
+
+#12 [stage-1 4/8] COPY backend/ ./backend/
+#12 DONE 0.0s
+
+#13 [stage-1 5/8] COPY data/ ./data/
+#13 DONE 0.0s
+
+#14 [frontend-build 4/6] RUN npm ci
+#14 9.530 
+#14 9.530 added 117 packages, and audited 124 packages in 9s
+#14 9.530 
+#14 9.530 24 packages are looking for funding
+#14 9.530   run `npm fund` for details
+#14 9.530 
+#14 9.530 found 0 vulnerabilities
+#14 9.532 npm notice
+#14 9.532 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#14 9.532 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#14 9.532 npm notice To update run: npm install -g npm@12.2.3
+#14 9.532 npm notice
+#14 DONE 9.6s
+
+#15 [frontend-build 5/6] COPY frontend/ ./
+#15 DONE 0.0s
+
+#16 [frontend-build 6/6] RUN npm run build
+#16 0.096 
+#16 0.096 > surge-ai-dashboard@0.0.0 build
+#16 0.096 > npm run typecheck && vite build
+#16 0.096 
+#16 0.141 
+#16 0.141 > surge-ai-dashboard@0.0.0 typecheck
+#16 0.141 > tsc --noEmit
+#16 0.141 
+#16 1.683 vite v8.4.2 building client environment for production...
+#16 1.688 transforming...
+#16 1.803 ✓ 45 modules transformed.
+#16 1.819 rendering chunks...
+#16 1.845 computing gzip size...
+#16 1.848 dist/index.html                                       0.72 kB │ gzip:  0.41 kB
+#16 1.848 dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+#16 1.848 dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+#16 1.848 dist/assets/index-CNooSy7k.css                       68.73 kB │ gzip: 17.44 kB
+#16 1.848 dist/assets/MapPanel-BIuYnyOv.js                    171.56 kB │ gzip: 50.52 kB
+#16 1.848 dist/assets/index-B1r7Kq19.js                       308.91 kB │ gzip: 94.16 kB
+#16 1.848 
+#16 1.848 ✓ built in 164ms
+#16 DONE 1.9s
+
+#17 [stage-1 6/8] COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+#17 DONE 0.0s
+
+#18 [stage-1 7/8] RUN cd backend && uv sync --locked --no-dev
+#18 0.185 Using CPython 3.12.12 interpreter at: /usr/local/bin/python3.12
+#18 0.185 Creating virtual environment at: .venv
+#18 0.189 Resolved 124 packages in 0.41ms
+#18 1.500 Downloading pydantic-core (2.0MiB)
+#18 1.501 Downloading networkx (2.0MiB)
+#18 3.741  Downloaded networkx
+#18 3.744  Downloaded pydantic-core
+#18 3.744 Prepared 20 packages in 3.55s
+#18 3.793 Installed 20 packages in 48ms
+#18 3.793  + annotated-doc==0.0.7
+#18 3.793  + annotated-types==0.8.0
+#18 3.793  + anyio==4.16.0
+#18 3.793  + certifi==2026.11.20
+#18 3.793  + click==8.5.1
+#18 3.793  + fastapi==0.166.0
+#18 3.793  + h11==0.16.0
+#18 3.793  + httpcore==1.0.9
+#18 3.793  + httpx==0.29.0
+#18 3.793  + idna==3.21
+#18 3.793  + networkx==3.7
+#18 3.793  + opentelemetry-api==1.45.2
+#18 3.793  + pydantic==2.14.4
+#18 3.793  + pydantic-core==2.50.5
+#18 3.793  + pydantic-settings==2.16.4
+#18 3.793  + python-dotenv==1.2.4
+#18 3.793  + starlette==1.10.0
+#18 3.793  + typing-extensions==4.16.0
+#18 3.793  + typing-inspection==0.4.5
+#18 3.794  + uvicorn==0.56.0
+#18 DONE 3.8s
+
+#19 [stage-1 8/8] RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser     && mkdir -p /app/state     && chown -R appuser:appuser /app/state
+#19 0.124 useradd warning: appuser's uid 10001 is greater than SYS_UID_MAX 999
+#19 DONE 0.1s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 0.3s done
+#20 exporting manifest sha256:cb73cc307b1d28863d98a49b36dd27235e540d70f6daff8ca361fce4344367d2 done
+#20 exporting config sha256:fe8493d8955792f94482847c6660a6983f747ffbf34872f233d9cc42bd6fb845 done
+#20 exporting attestation manifest sha256:3cd7b90544c08820f6c73dce364edc17295eb0ccb79ff64fba2547fe9d546a15 done
+#20 exporting manifest list sha256:15f5723cf078ca128c713121c9a4e339530c140bce55196eeba2370154831df3 done
+#20 naming to docker.io/library/surge-ai:clean done
+#20 unpacking to docker.io/library/surge-ai:clean
+#20 unpacking to docker.io/library/surge-ai:clean 0.2s done
+#20 DONE 0.5s
+docker_build_exit=0
+== container uid ==
+10001
+e635d8ffc970d351fa600978c57e807c9385a585efbd170151744a99c4b11c6e
+== clean smoke ==
+PASS readyz http://127.0.0.1:8011/readyz
+PASS index served
+PASS state schema
+PASS start S2 offline_sim run=f7d8f074-a6d0-4158-9032-d3441af436c9
+PASS flood created a hazard and an active route
+PASS decisions recorded: 9
+PASS SSE stream emitted an event
+PASS replay is provider-free
+PASS replay rejects mutations with 409
+SMOKE PASS
+smoke_exit=0

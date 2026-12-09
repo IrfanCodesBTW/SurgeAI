@@ -31,6 +31,20 @@
 - The five roles remain narrators over one deterministic engine; no fake multi-agent collaboration was added.
 - Cloud Run was not deployed (requires the author's Google project and credentials).
 
+## Target check
+
+| Parameter | Target | Achieved | Why not higher |
+|---|---:|---:|---|
+| Code Quality | 85 | 78 | `engine.py` split deferred to protect S2 |
+| Security | 85 | 86 | target met |
+| Efficiency | 80 | 68 | graph data and SSE polling unchanged |
+| Testing | 85 | 83 | one E2E path; frontend coverage 45.71% |
+| Accessibility | 85 | 86 | target met |
+| Alignment | 85 | 75 | weather does not force a replan; roles are narrators |
+| Google Services | 80 | 64 | no Cloud Run deployment; no ADK tools |
+
+A single final re-grade (`GRADE_round_2.md`) was produced after Batch 6. Intermediate checkpoint scores were not separately invented; the per-batch commits and evidence are the audit trail.
+
 ## Verification
 
 - `make check`: lock, Ruff, mypy, 65 backend tests, 69 frontend tests, bundle and contrast checks, production build, data validation.
