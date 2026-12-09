@@ -1033,6 +1033,14 @@ ol {
   inset: 0;
 }
 
+.map-loading {
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .map-canvas {
   position: absolute;
   inset: 0;

@@ -61,7 +61,7 @@ describe("dashboard shell without a backend run", () => {
     expect(screen.getByText("Start a scenario to see decisions")).toBeTruthy();
     expect(screen.getByText("No approvals pending")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Scorecard" })).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: /Road/ })).toBeTruthy();
+    expect(await screen.findByRole("combobox", { name: /Road/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start" })).toHaveProperty(
       "disabled",
       false,

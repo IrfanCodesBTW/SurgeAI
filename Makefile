@@ -24,6 +24,7 @@ check:
 	cd backend && uv run --locked --no-sync mypy
 	$(MAKE) test
 	npm --prefix frontend run build
+	python3 scripts/check_bundle.py
 	$(MAKE) data-check
 
 data-check:

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { EdgeRef, RunMode } from "./api/types";
 import { useDashboard } from "./hooks/useDashboard";
 import { useRoads } from "./hooks/useRoads";
@@ -6,11 +6,14 @@ import { roadStates } from "./lib/roads";
 import { edgeKey } from "./lib/edges";
 import { Header, type MapView } from "./components/Header";
 import { StatusBanner } from "./components/StatusBanner";
-import { MapPanel } from "./components/MapPanel";
 import { DecisionFeed } from "./components/DecisionFeed";
 import { ApprovalPanel } from "./components/ApprovalPanel";
 import { Scorecard } from "./components/Scorecard";
 import { EntityCard, ReliefNow } from "./components/ReliefNow";
+
+const MapPanel = lazy(() =>
+  import("./components/MapPanel").then((module) => ({ default: module.MapPanel })),
+);
 
 function AppFooter() {
   return (
@@ -180,24 +183,32 @@ export default function App() {
           state.recovering || state.connection === "reconnecting" || undefined
         }
       >
-        <MapPanel
-          state={state}
-          permissions={permissions}
-          roads={roads.index}
-          roadsLoading={roads.loading}
-          roadsError={roads.error?.message ?? null}
-          view={mapView}
-          selectedVehicleId={effectiveVehicleId}
-          selectedCampId={selectedCampId}
-          focusEdge={focusEdge}
-          onRetryRoads={roads.retry}
-          onSelectRoad={selectRoad}
-          onSelectVehicle={selectVehicle}
-          onSelectCamp={selectCamp}
-          onFloodEdge={(edge) => {
-            void actions.floodEdge(edge);
-          }}
-        />
+        <Suspense
+          fallback={
+            <div className="map-loading" role="status" aria-live="polite">
+              Loading map…
+            </div>
+          }
+        >
+          <MapPanel
+            state={state}
+            permissions={permissions}
+            roads={roads.index}
+            roadsLoading={roads.loading}
+            roadsError={roads.error?.message ?? null}
+            view={mapView}
+            selectedVehicleId={effectiveVehicleId}
+            selectedCampId={selectedCampId}
+            focusEdge={focusEdge}
+            onRetryRoads={roads.retry}
+            onSelectRoad={selectRoad}
+            onSelectVehicle={selectVehicle}
+            onSelectCamp={selectCamp}
+            onFloodEdge={(edge) => {
+              void actions.floodEdge(edge);
+            }}
+          />
+        </Suspense>
 
         <div className="rail-right" aria-label="Entity, decisions and approvals">
           <DecisionFeed
