@@ -20,10 +20,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     BOUND_GRAPH=true
 WORKDIR /app
 COPY README.md ./
-COPY backend/ ./backend/
-COPY data/ ./data/
-COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+COPY backend/pyproject.toml backend/uv.lock ./backend/
 RUN cd backend && uv sync --locked --no-dev
+COPY backend/app ./backend/app
+COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+COPY data/graph ./data/graph
+COPY data/weather/musi_hourly.json ./data/weather/musi_hourly.json
+COPY data/replay ./data/replay
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /app/state \
     && chown -R appuser:appuser /app/state

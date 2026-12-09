@@ -14,3 +14,14 @@ data/*.sqlite-*
 docs/screenshots
 **/*.pyc
 .DS_Store
+
+# Runtime only: development, tests, generation sources
+backend/tests
+data/seed
+data/weather/open_meteo_musi_raw.json
+data/weather/provenance.json
+data/weather/README.md
+data/graph/README.md
+scripts
+vercel.json
+render.yaml
