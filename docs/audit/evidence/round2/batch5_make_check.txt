@@ -3,10 +3,82 @@ Resolved 124 packages in 3ms
 cd backend && uv run --locked --no-sync ruff check --no-cache app tests
 All checks passed!
 cd backend && uv run --locked --no-sync mypy
-app/runtime/engine.py:137: error: Incompatible types in assignment (expression has type "GraphEdge", variable has type "tuple[int, int, int]")  [assignment]
-app/runtime/engine.py:138: error: "tuple[int, int, int]" has no attribute "bridge"  [attr-defined]
-app/runtime/engine.py:138: error: "tuple[int, int, int]" has no attribute "status"  [attr-defined]
-app/runtime/engine.py:140: error: "tuple[int, int, int]" has no attribute "edge"  [attr-defined]
-app/runtime/engine.py:140: error: "tuple[int, int, int]" has no attribute "status"  [attr-defined]
-Found 5 errors in 1 file (checked 39 source files)
-make: *** [check] Error 1
+Success: no issues found in 39 source files
+/Library/Developer/CommandLineTools/usr/bin/make test
+cd backend && uv run --locked --no-sync pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.10, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 57 items
+
+tests/test_agents.py .....                                               [  8%]
+tests/test_api.py .........                                              [ 24%]
+tests/test_bound_s2.py ..                                                [ 28%]
+tests/test_data.py ..                                                    [ 31%]
+tests/test_events.py ....                                                [ 38%]
+tests/test_limits.py .....                                               [ 47%]
+tests/test_readiness.py ......                                           [ 57%]
+tests/test_replay.py .                                                   [ 59%]
+tests/test_replay_playback.py .                                          [ 61%]
+tests/test_routing.py .......                                            [ 73%]
+tests/test_scaffold.py .                                                 [ 75%]
+tests/test_scenarios.py ..........                                       [ 92%]
+tests/test_static.py .                                                   [ 94%]
+tests/test_weather.py ...                                                [100%]
+
+============================== 57 passed in 5.32s ==============================
+npm --prefix frontend run test
+
+> surge-ai-dashboard@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/frontend
+
+
+ Test Files  11 passed (11)
+      Tests  69 passed (69)
+   Start at  15:10:12
+   Duration  952ms (environment 67%, setup 15%, tests 14%, import 2%, transform 2%, worker 1%)
+
+npm --prefix frontend run build
+
+> surge-ai-dashboard@0.0.0 build
+> npm run typecheck && vite build
+
+
+> surge-ai-dashboard@0.0.0 typecheck
+> tsc --noEmit
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 45 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.41 kB
+dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+dist/assets/index-CNooSy7k.css                       68.73 kB │ gzip: 17.44 kB
+dist/assets/MapPanel-C1aaUfy8.js                    171.56 kB │ gzip: 50.52 kB
+dist/assets/index-DZUvTEtE.js                       308.88 kB │ gzip: 94.16 kB
+
+✓ built in 94ms
+python3 scripts/check_bundle.py
+MapPanel-C1aaUfy8.js: 171564 bytes
+index-DZUvTEtE.js: 308888 bytes
+bundle check passed: 2 chunk(s), max 350000 bytes
+/Library/Developer/CommandLineTools/usr/bin/make data-check
+cd backend && uv run --locked --no-sync python -m app.tools.validate_data
+{
+  "graph_load_ms": 565,
+  "graph_nodes": 25847,
+  "graph_edges": 47401,
+  "supplier_count": 4,
+  "camp_count": 5,
+  "vehicle_count": 6,
+  "weather_samples": 24
+}

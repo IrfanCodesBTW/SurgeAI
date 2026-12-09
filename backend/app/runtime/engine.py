@@ -134,10 +134,12 @@ class Engine:
             observation is not None
             and observation.precipitation_mm >= self.settings.weather_risk_precip_mm
         ):
-            for edge in graph.edges.values():
-                if edge.bridge and edge.status != "blocked":
+            for graph_edge in graph.edges.values():
+                if graph_edge.bridge and graph_edge.status != "blocked":
                     graph.set_edge_state(
-                        edge.edge, edge.status, risk_bps=self.settings.weather_risk_bps
+                        graph_edge.edge,
+                        graph_edge.status,
+                        risk_bps=self.settings.weather_risk_bps,
                     )
         self._graph_cache = {key: graph}
         return graph
