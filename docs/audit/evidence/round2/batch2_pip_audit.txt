@@ -1,0 +1,4 @@
+Downloading pip (1.9MiB)
+ Downloaded pip
+Installed 28 packages in 42ms
+No known vulnerabilities found

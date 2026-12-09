@@ -24,6 +24,7 @@ live = [
 dev = [
     "httpx>=0.28,<1",
     "mypy>=1.18,<3",
+    "pip-audit>=2.9,<3",
     "pytest>=8,<10",
     "pytest-asyncio>=1.2,<2",
     "pytest-cov>=7,<8",

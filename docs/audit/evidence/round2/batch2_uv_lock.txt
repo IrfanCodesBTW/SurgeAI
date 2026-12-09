@@ -1,0 +1,21 @@
+Resolved 124 packages in 4.57s
+Added boolean-py v5.0
+Added cachecontrol v0.15.0
+Added cyclonedx-python-lib v11.14.0
+Added defusedxml v0.7.1
+Added license-expression v30.4.4
+Added markdown-it-py v4.3.0
+Added mdurl v0.1.2
+Added msgpack v1.2.4
+Added packageurl-python v0.17.6
+Added pip v26.3
+Added pip-api v0.0.35
+Added pip-audit v2.10.1
+Added pip-requirements-parser v32.0.1
+Added platformdirs v4.14.10
+Added py-serializable v2.2.0
+Added pyparsing v3.3.3
+Added rich v15.0.0
+Added sortedcontainers v2.4.0
+Added tomli v2.5.0
+Added tomli-w v1.2.0

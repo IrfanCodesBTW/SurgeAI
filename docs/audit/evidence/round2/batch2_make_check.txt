@@ -1,0 +1,78 @@
+uv lock --project backend --check
+Resolved 124 packages in 3ms
+cd backend && uv run --locked --no-sync ruff check --no-cache app tests
+All checks passed!
+cd backend && uv run --locked --no-sync mypy
+Success: no issues found in 39 source files
+/Library/Developer/CommandLineTools/usr/bin/make test
+cd backend && uv run --locked --no-sync pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 53 items
+
+tests/test_agents.py .....                                               [  9%]
+tests/test_api.py .........                                              [ 26%]
+tests/test_bound_s2.py ..                                                [ 30%]
+tests/test_data.py ..                                                    [ 33%]
+tests/test_events.py ....                                                [ 41%]
+tests/test_limits.py .....                                               [ 50%]
+tests/test_readiness.py .....                                            [ 60%]
+tests/test_replay.py .                                                   [ 62%]
+tests/test_replay_playback.py .                                          [ 64%]
+tests/test_routing.py .......                                            [ 77%]
+tests/test_scaffold.py .                                                 [ 79%]
+tests/test_scenarios.py ..........                                       [ 98%]
+tests/test_static.py .                                                   [100%]
+
+============================== 53 passed in 5.30s ==============================
+npm --prefix frontend run test
+
+> surge-ai-dashboard@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/frontend
+
+
+ Test Files  11 passed (11)
+      Tests  68 passed (68)
+   Start at  15:01:21
+   Duration  764ms (environment 71%, setup 14%, tests 10%, import 3%, transform 2%, worker 1%)
+
+npm --prefix frontend run build
+
+> surge-ai-dashboard@0.0.0 build
+> npm run typecheck && vite build
+
+
+> surge-ai-dashboard@0.0.0 typecheck
+> tsc --noEmit
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:   0.41 kB
+dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+dist/assets/index-CKNjcSJn.css                       68.63 kB │ gzip:  17.42 kB
+dist/assets/index-Bil7Wv0u.js                       478.11 kB │ gzip: 143.14 kB
+
+✓ built in 89ms
+/Library/Developer/CommandLineTools/usr/bin/make data-check
+cd backend && uv run --locked --no-sync python -m app.tools.validate_data
+{
+  "graph_load_ms": 565,
+  "graph_nodes": 25847,
+  "graph_edges": 47401,
+  "supplier_count": 4,
+  "camp_count": 5,
+  "vehicle_count": 6,
+  "weather_samples": 24
+}
