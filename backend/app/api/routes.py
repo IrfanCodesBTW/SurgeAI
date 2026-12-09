@@ -92,9 +92,17 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
         after_seq: int = Query(default=0, ge=0),
         limit: int = Query(default=50, ge=1, le=200),
     ) -> dict[str, Any]:
-        if engine.get_state(run_id) is None:
+        state = engine.get_state(run_id)
+        if state is None:
             raise ApiError("UNKNOWN_RUN", "Run not found.", status=404)
-        items = store.decision_rows(run_id, after_seq, limit)
+        if state.mode == "replay":
+            items = [
+                decision.model_dump(mode="json")
+                for decision in sorted(state.decisions, key=lambda item: item.seq)
+                if decision.seq > after_seq
+            ][:limit]
+        else:
+            items = store.decision_rows(run_id, after_seq, limit)
         return {
             "run_id": run_id,
             "items": items,

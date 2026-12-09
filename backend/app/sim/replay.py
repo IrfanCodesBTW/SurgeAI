@@ -23,10 +23,22 @@ def validate_recording(path: Path) -> dict[str, Any]:
         raise ValueError("replay footer is missing")
     header, footer = lines[0], lines[-1]
     events = [line["event"] for line in lines[1:-1] if line.get("kind") == "event"]
+    snapshots = {
+        int(line["sim_time_ms"]): line["state"]
+        for line in lines[1:-1]
+        if line.get("kind") == "snapshot"
+    }
     if footer.get("event_count") != len(events):
         raise ValueError("replay event count does not match")
     if footer.get("events_sha256") != canonical_hash(events):
         raise ValueError("replay event hash does not match")
+    if footer.get("snapshot_count") is not None and footer["snapshot_count"] != len(snapshots):
+        raise ValueError("replay snapshot count does not match")
     if header.get("schema_version") != 1:
         raise ValueError("unsupported replay schema")
-    return {"header": header, "events": events, "footer": footer}
+    return {
+        "header": header,
+        "events": events,
+        "snapshots": snapshots,
+        "footer": footer,
+    }

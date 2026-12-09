@@ -64,6 +64,18 @@ def test_replay_is_validated_read_only_and_allows_playback_speed(tmp_path) -> No
     run_id = engine.start(
         "S2", ScenarioStartCommand(mode="replay", seed=73)
     ).receipt.run_id
+    state = engine.get_state(run_id)
+    assert state is not None
+    assert state.run.sim_time_ms == 0
+    initial_decisions = len(state.decisions)
     engine.speed(SpeedCommand(run_id=run_id, speed=5))
     with pytest.raises(ApiError, match="read-only"):
         engine.flood(FloodRoadCommand(run_id=run_id, edge=(2, 3, 0)))
+    engine.play(RunCommand(run_id=run_id))
+    engine.advance(run_id)
+    state = engine.get_state(run_id)
+    assert state is not None
+    assert state.run.sim_time_ms == 1_000
+    assert len(state.decisions) >= initial_decisions
+    events = engine.store.list_events(run_id, 0, 100)
+    assert any(event.sim_time_ms == 1_000 for event in events)

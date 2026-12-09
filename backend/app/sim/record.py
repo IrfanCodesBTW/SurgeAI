@@ -31,20 +31,26 @@ def record_s2(output: Path) -> dict[str, object]:
         state = engine.get_state(run_id)
         assert state is not None
         initial_state = state.model_dump(mode="json")
+        snapshots: dict[int, dict[str, object]] = {
+            state.sim_time_ms: state.model_dump(mode="json")
+        }
         while state.status == "running" and state.sim_time_ms < 25_000:
             engine.advance(run_id)
             state = engine.get_state(run_id)
             assert state is not None
+            snapshots[state.sim_time_ms] = state.model_dump(mode="json")
         manifest = json.loads((PROJECT_ROOT / "data/graph/manifest.json").read_text())
         closure = tuple(manifest["s2"]["closure_edges"][0])
         engine.flood(FloodRoadCommand(run_id=run_id, edge=closure))
         engine.play(RunCommand(run_id=run_id))
         state = engine.get_state(run_id)
         assert state is not None
+        snapshots[state.sim_time_ms] = state.model_dump(mode="json")
         while state.status == "running" and state.sim_time_ms < 260_000:
             engine.advance(run_id)
             state = engine.get_state(run_id)
             assert state is not None
+            snapshots[state.sim_time_ms] = state.model_dump(mode="json")
         events = [
             envelope.model_dump(mode="json") for envelope in store.list_events(run_id, 0, 100_000)
         ]
@@ -61,6 +67,7 @@ def record_s2(output: Path) -> dict[str, object]:
             "kind": "end",
             "event_count": len(events),
             "events_sha256": canonical_hash(events),
+            "snapshot_count": len(snapshots),
             "final_state_sha256": canonical_hash(state.model_dump(mode="json")),
         }
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -68,8 +75,24 @@ def record_s2(output: Path) -> dict[str, object]:
             stream.write(json.dumps(header, sort_keys=True) + "\n")
             for event in events:
                 stream.write(json.dumps({"kind": "event", "event": event}, sort_keys=True) + "\n")
+            for sim_time_ms in sorted(snapshots):
+                stream.write(
+                    json.dumps(
+                        {
+                            "kind": "snapshot",
+                            "sim_time_ms": sim_time_ms,
+                            "state": snapshots[sim_time_ms],
+                        },
+                        sort_keys=True,
+                    )
+                    + "\n"
+                )
             stream.write(json.dumps(footer, sort_keys=True) + "\n")
-        return {"events": len(events), "final_sim_ms": state.sim_time_ms}
+        return {
+            "events": len(events),
+            "snapshots": len(snapshots),
+            "final_sim_ms": state.sim_time_ms,
+        }
 
 
 def main() -> None:

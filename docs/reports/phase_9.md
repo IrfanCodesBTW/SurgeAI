@@ -16,7 +16,7 @@
 ## Open release gates
 
 - Direct Gemini passed the ADK preflight and a live four-decision S2 trace; configured alias `gemini-2.5-flash` reported `gemini-3.5-flash-lite`. The browser run produced `docs/screenshots/s2-gemini-reroute-1280x720.png` and `s2-gemini-verification.json` with no console errors.
-- Replay is deterministic and validated, but not an immutable byte-for-byte event playback implementation.
+- Replay consumes committed per-tick snapshots and recorded event envelopes, with no provider calls or recomputation.
 - A venue network-disabled interactive run and 20× pacing measurement are not yet recorded.
 - The three-minute and ninety-second live/offline rehearsals have not both been completed.
 - The submission remains a release candidate, not a fully signed-off course release.

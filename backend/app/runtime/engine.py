@@ -73,6 +73,7 @@ class Engine:
         register_default_graphs()
         self.bound_closure_edges: set[EdgeRef] = set()
         self._graph_cache: dict[tuple[str, int, tuple[EdgeRef, ...]], GraphSnapshot] = {}
+        self._replay_cache: dict[str, dict[str, Any]] = {}
         if settings.bound_graph:
             graph_path = PROJECT_ROOT / "data/graph/hyderabad-musi.graphml"
             GRAPHS["hyderabad-musi-v1"] = load_graphml(
@@ -269,11 +270,12 @@ class Engine:
                 status=503,
                 details={"mode": command.mode},
             )
+        recording: dict[str, Any] | None = None
         if command.mode == "replay":
             from app.sim.replay import validate_recording
 
             try:
-                validate_recording(
+                recording = validate_recording(
                     PROJECT_ROOT / "data/replay" / f"{definition.scenario_id}.jsonl"
                 )
             except ValueError as error:
@@ -284,6 +286,8 @@ class Engine:
                 ) from error
         run_id = new_run_id()
         seed = command.seed if command.seed is not None else DEFAULT_SEED
+        if recording is not None:
+            return self._start_replay(run_id, definition.scenario_id, command, recording)
         if self.settings.bound_graph and definition.scenario_id == "S2":
             state = build_bound_s2_state(
                 run_id, command.mode, seed, GRAPHS["hyderabad-musi-v1"]
@@ -313,6 +317,86 @@ class Engine:
             ),
             state=state,
         )
+
+    def _start_replay(
+        self,
+        run_id: str,
+        scenario_id: str,
+        command: ScenarioStartCommand,
+        recording: dict[str, Any],
+    ) -> ActionResult:
+        header = recording["header"]
+        state = WorldState.model_validate(header["initial_state"])
+        state.run.run_id = run_id
+        state.run.mode = "replay"
+        state.run.sim_time_ms = 0
+        state.run.speed = 1
+        state.run.status = "paused"
+        state.run.last_seq = 0
+        state.run.scenario_id = scenario_id
+        for decision in state.decisions:
+            decision.run_id = run_id
+        if state.weather is None:
+            raise ApiError("MODE_UNAVAILABLE", "Replay has no weather snapshot.", status=503)
+        self._replay_cache[scenario_id] = recording
+        self.store.save_new_state(state)
+        pending = [
+            self._event(
+                "ScenarioStarted",
+                {
+                    "scenario_id": scenario_id,
+                    "mode": "replay",
+                    "seed": state.run.seed,
+                    "graph_id": state.run.graph_id,
+                },
+            )
+        ]
+        envelopes = self._commit(state, pending)
+        return ActionResult(
+            receipt=CommandReceipt(
+                run_id=run_id,
+                accepted_seq=envelopes[0].seq,
+                event_id=str(envelopes[0].event_id),
+            ),
+            state=state,
+        )
+
+    def _advance_replay(self, state: WorldState) -> None:
+        from app.sim.replay import validate_recording
+
+        recording = self._replay_cache.get(state.run.scenario_id)
+        if recording is None:
+            path = PROJECT_ROOT / "data/replay" / f"{state.run.scenario_id}.jsonl"
+            recording = validate_recording(path)
+            self._replay_cache[state.run.scenario_id] = recording
+        snapshots: dict[int, Any] = recording["snapshots"]
+        future = sorted(time for time in snapshots if time > state.sim_time_ms)
+        if not future:
+            state.run.status = "completed"
+            self.store.append(state, [])
+            return
+        target = future[0]
+        last_target = max(snapshots)
+        raw = snapshots[target]
+        new_state = WorldState.model_validate(raw)
+        new_state.run.run_id = state.run_id
+        new_state.run.mode = "replay"
+        new_state.run.sim_time_ms = target
+        new_state.run.speed = state.speed
+        new_state.run.status = "completed" if target == last_target else "running"
+        new_state.run.last_seq = state.run.last_seq
+        for decision in new_state.decisions:
+            decision.run_id = state.run_id
+        pending = [
+            {
+                "type": event["type"],
+                "payload": event["payload"],
+                "causation_id": event.get("causation_id"),
+            }
+            for event in recording["events"]
+            if int(event["sim_time_ms"]) == target
+        ]
+        self.store.append(new_state, pending)
 
     def _bootstrap_events(
         self, state: WorldState, graph: GraphSnapshot, pending: list[dict[str, Any]]
@@ -529,6 +613,9 @@ class Engine:
         with self.store.locked():
             state = self.store.load_state(run_id)
             if state is None or state.status != "running":
+                return
+            if state.mode == "replay":
+                self._advance_replay(state)
                 return
             graph = self._graph(state)
             target_time = state.sim_time_ms + 1000

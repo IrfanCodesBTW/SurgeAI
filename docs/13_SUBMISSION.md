@@ -61,4 +61,4 @@ Never put credentials in Vite variables or commit `.env`. Offline simulation and
 
 Camp demand, suppliers, fleet, hazards, and dispatch are simulated. Actual road topology and forecast data aid the demonstration. The system does not ingest real incident feeds, dispatch real vehicles, process payments, or authenticate multiple organizations.
 
-Direct Gemini passed both the schema-valid preflight and a four-decision S2 trace. Replay is a validated deterministic rerun rather than byte-for-byte event playback. Venue network-off rehearsal, 20× pacing measurement, and both final demo lengths remain release tasks.
+Direct Gemini passed both the schema-valid preflight and a four-decision S2 trace. Replay now consumes the committed per-tick snapshots and recorded event envelopes; it does not call a provider or recompute the run. Venue network-off rehearsal, 20× pacing measurement, and both final demo lengths remain release tasks.

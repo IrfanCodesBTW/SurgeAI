@@ -26,7 +26,7 @@ The S2 browser run added 60 medical kits to C02. The order appeared as pending a
 - S1–S5 and all available modes are selectable.
 - Speed controls accept 1×, 5×, and 20×.
 - Replay starts after validating the committed transcript, labels recorded content, permits playback speed, and rejects incident/approval mutations.
-- The final source limitation is recorded in Phase 6: replay recomputes the deterministic scenario rather than replaying each recorded event byte-for-byte.
+- Replay consumes the recorded per-tick snapshots and event envelopes, with no provider calls or scenario recomputation.
 
 ## Evidence
 

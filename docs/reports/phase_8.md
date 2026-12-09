@@ -16,7 +16,7 @@
 ## Gaps
 
 - A physical network-disabled rehearsal and browser request audit for every offline path remain for the final venue check.
-- Replay is a validated deterministic rerun, not a byte-for-byte event replayer.
+- Replay consumes validated snapshots and recorded event envelopes; no provider call or scenario recomputation is used.
 - Direct Gemini preflight and a four-decision S2 trace passed; no separate browser screenshot of that mode was captured.
 - Live provider quota/latency behavior is not injected in a controlled test beyond the observed real Groq limit fallback.
 - A final 20× frame-pacing measurement was not recorded.

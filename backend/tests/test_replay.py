@@ -10,3 +10,6 @@ def test_committed_s2_recording_validates() -> None:
     assert recording["footer"]["event_count"] == len(recording["events"])
     assert len(recording["events"]) > 0
     assert recording["header"]["initial_state"]["run"]["sim_time_ms"] == 0
+    assert recording["footer"]["snapshot_count"] == len(recording["snapshots"])
+    assert min(recording["snapshots"]) == 0
+    assert max(recording["snapshots"]) >= 200_000

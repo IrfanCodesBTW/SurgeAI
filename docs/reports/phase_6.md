@@ -48,6 +48,6 @@ Screenshots and machine-readable evidence:
 
 ## Known gaps
 
-- Replay validates the committed transcript but executes the same deterministic scenario to reproduce its stream; it is safe and read-only, but it is not yet a byte-for-byte event replayer. This limitation must remain visible in the submission until replaced.
+- Replay now consumes committed state snapshots and recorded event envelopes; it does not recompute the scenario or call a provider.
 - The browser logs one unrelated 404 for an automatic endpoint probe; the missing favicon was added locally after the run.
 - Gemini was verified in a separate 1280×720 browser run with four provider-attributed decisions, zero fallbacks, and no console errors.
