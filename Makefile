@@ -1,4 +1,4 @@
-.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down smoke reset-state e2e
+.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down smoke reset-state e2e clean-check
 
 setup:
 	uv sync --project backend --locked
@@ -18,7 +18,10 @@ test:
 	cd backend && uv run --locked --no-sync pytest --cov=app --cov-report=term-missing --cov-fail-under=75
 	npm --prefix frontend run test
 
-check:
+clean-check:
+	python3 scripts/clean_check.py
+
+check: clean-check
 	uv lock --project backend --check
 	cd backend && uv run --locked --no-sync ruff check --no-cache app tests
 	cd backend && uv run --locked --no-sync mypy
@@ -28,7 +31,10 @@ check:
 	python3 scripts/check_contrast.py
 	$(MAKE) data-check
 
-data-check:
+data-clean-check:
+	python3 scripts/clean_check.py
+
+check: clean-check
 	cd backend && uv run --locked --no-sync python -m app.tools.validate_data
 
 preflight:

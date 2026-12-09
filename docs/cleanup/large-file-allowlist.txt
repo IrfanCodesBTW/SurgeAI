@@ -1,0 +1,6 @@
+# Runtime data and evidence that are intentionally large.
+# Everything else in the repository must stay under 1 MB.
+
+data/graph/hyderabad-musi.graphml
+data/graph/roads.geojson
+data/replay/*.jsonl
