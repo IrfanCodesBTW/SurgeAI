@@ -11,7 +11,7 @@ Repository and production-image cleanup with evidence and a re-clutter gate.
 
 ## Verification
 
-- `make check` (includes `clean-check`): **53 backend tests, 68 frontend tests**, Ruff, mypy, build, data check.
+- `make check` (includes `clean-check`): **65 backend tests, 69 frontend tests**, Ruff, mypy, build, data check.
 - S2 fingerprint unchanged: **209,936 ms**, same closures and detour.
 - Replay: 527 events / 262 snapshots / 260,906 ms; SHA-256 unchanged.
 - Clean image: builds, runs as **uid 10001**, `/readyz` and the full smoke test pass; tests/docs/scripts/seed absent.

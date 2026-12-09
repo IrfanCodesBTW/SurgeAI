@@ -38,7 +38,7 @@ The image size is dominated by the 347 MB base (`uv:python3.12-bookworm-slim` pl
 
 ## Verification
 
-- `make check` green: 53 backend tests, 68 frontend tests, Ruff, mypy, build, data check, clean-check.
+- `make check` green: 65 backend tests, 69 frontend tests, Ruff, mypy, build, data check, clean-check.
 - `test_bound_s2` still asserts **209,936 ms**, the same closures and detour.
 - Replay validation unchanged: **527 events, 262 snapshots, final 260,906 ms**.
 - Replay SHA-256 unchanged: `d0f09010…be4345`.
