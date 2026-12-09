@@ -29,7 +29,7 @@ The required implementation test runner is pytest with async and HTTP fixtures. 
 | T12 | R3 / R5 Supplier | Quote references current inventory version. Reservation and stockout are durable and ordered. A stale quote loses against newer inventory without negative stock or a duplicate release. |
 | T13 | R4 / R5 Route | Invalidation carries exact served edge/route ID. A stopped truck receives a feasible alternate only when it exists. Dispatcher consumes result through bus without direct calls between agents. |
 | T14 | R5 / R6 Dispatcher | Seed to ordered events to assignments and reservations to delivery. Commit state and its causal domain events atomically. A later model rationale attaches to that exact revision and cannot delay the dispatch guard or overwrite a newer plan. Crash and duplicate event cases keep revisions and counters stable. |
-| T15 | R8 dual live modes | Run an intentionally configured live S2 on Command Code DeepSeek V4.1 Flash and on direct Gemini through ADK, each after a clean reset. In each run actual call provenance and successful structured schema validation appear in a decision linked to that flood revision. A local scripted or fallback result does not pass either live gate. Record provider, model, timestamp and redacted latency evidence. |
+| T15 | R8 live providers | Run an intentionally configured live S2 with Groq primary, exercise Command Code DeepSeek as the secondary, and run direct Gemini through ADK, each after a clean reset. In each run actual call provenance and successful structured schema validation appear in a decision linked to that flood revision. A local scripted or fallback result does not pass a live gate. Record provider, model, timestamp and redacted latency evidence. |
 
 ## Scenario acceptance
 

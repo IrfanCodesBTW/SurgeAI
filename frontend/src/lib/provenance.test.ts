@@ -2,6 +2,17 @@ import { describe, expect, it } from "vitest";
 import { decisionBadge } from "./provenance";
 
 describe("decision provenance badges", () => {
+  it("shows Groq only for an LLM decision from groq", () => {
+    const badge = decisionBadge({
+      source: "llm",
+      provider: "groq",
+      model_id: "openai/gpt-oss-20b",
+    });
+    expect(badge.label).toBe("Groq");
+    expect(badge.tone).toBe("groq");
+    expect(badge.recorded).toBe(false);
+  });
+
   it("shows DeepSeek only for an LLM decision from command_code", () => {
     const badge = decisionBadge({
       source: "llm",

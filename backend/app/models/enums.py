@@ -13,7 +13,9 @@ UNITS: dict[str, str] = {
 Priority: TypeAlias = Literal[1, 2, 3]
 PriorityWeight: dict[int, int] = {1: 3, 2: 2, 3: 1}
 
-RunMode: TypeAlias = Literal["live_deepseek", "live_gemini", "offline_sim", "replay"]
+RunMode: TypeAlias = Literal[
+    "live_groq", "live_deepseek", "live_gemini", "offline_sim", "replay"
+]
 RunStatus: TypeAlias = Literal["paused", "running", "completed"]
 SimSpeed: TypeAlias = Literal[1, 5, 20]
 VehicleStatus: TypeAlias = Literal["available", "reserved", "en_route", "held", "broken"]
@@ -27,7 +29,7 @@ EdgeStatus: TypeAlias = Literal["open", "caution", "blocked"]
 HazardSource: TypeAlias = Literal["weather_inference", "scenario", "operator"]
 WeatherSource: TypeAlias = Literal["live", "cached", "fixture"]
 DecisionSource: TypeAlias = Literal["llm", "fallback", "rule"]
-Provider: TypeAlias = Literal["command_code", "gemini"]
+Provider: TypeAlias = Literal["groq", "command_code", "gemini"]
 Stop: TypeAlias = Literal["pickup", "dropoff"]
 IncidentSource: TypeAlias = Literal["scenario", "operator"]
 PlanTrigger: TypeAlias = Literal[

@@ -13,7 +13,7 @@ Version 1 contracts are the shared source for Pydantic, SQLite, seed JSON, the e
 | Time and units | `sim_time_ms` and durations are nonnegative integer milliseconds. Deterministic tick 1000 ms. `observed_at` is UTC RFC 3339. Money is integer paise. Distance is metres unless explicitly suffixed `_mm`. |
 | SKU and items | `drinking_water` in whole litres. `food_kits`, `medical_kits`, `blankets` in whole units. An `Items` map has only those keys and nonnegative integer values. Missing key means zero. Commands must contain at least one positive quantity where they request goods. |
 | Priority | 1 critical, 2 high, 3 normal. Weights 3, 2, 1 respectively. |
-| Run mode | `live_deepseek`, `live_gemini`, `offline_sim`, `replay`. Simulation speed 1, 5, or 20. |
+| Run mode | `live_groq`, `live_deepseek`, `live_gemini`, `offline_sim`, `replay`. Simulation speed 1, 5, or 20. |
 | Decision source | `llm`, `fallback`, `rule`. Replay is a run mode. Provider is `command_code` or `gemini` on successful LLM decisions. `provider` and `model_id` are null for rule and fallback decisions. Failed attempt counts are separate telemetry. |
 
 ## Domain models

@@ -2,7 +2,7 @@
 
 ## Scope and sources
 
-ReliefSwarm is a college flood logistics demo. The current brief records later decisions that supersede the preserved [master prompt](MASTER_PROMPT.md). Use [the PRD](docs/01_PRD.md), [data contracts](docs/04_DATA_CONTRACTS.md), and [API spec](docs/05_API_SPEC.md) for implementation. Use [the research note](ReliefSwarm%20Research%20and%20API%20Requirements.md) and evidence in each spec to challenge a proposal. Resolve conflicts in the owning spec and update its consumers.
+ReliefSwarm is a college flood logistics demo. The current brief records later decisions that supersede the preserved [master prompt](MASTER_PROMPT.md). Use [the provider override](docs/14_PROVIDER_OVERRIDE.md), [the PRD](docs/01_PRD.md), [data contracts](docs/04_DATA_CONTRACTS.md), and [API spec](docs/05_API_SPEC.md) for implementation. Use [the research note](ReliefSwarm%20Research%20and%20API%20Requirements.md) and evidence in each spec to challenge a proposal. Resolve conflicts in the owning spec and update its consumers.
 
 - Phase 0 and 0.5 create specs, schemas, and skeletons. Wait for the user to say `GO` at the audit checkpoint before Phase 1 or application code.
 - After `GO`, work in phase order and use the documented defaults for routine gaps. Each phase ends with its checks, real output in `docs/reports/phase_N.md`, and a local commit named `phase N: <summary>`.
@@ -11,7 +11,7 @@ ReliefSwarm is a college flood logistics demo. The current brief records later d
 
 ## Stack and folders
 
-- `backend/app` uses Python 3.11+, FastAPI, Pydantic, SQLite, OSMnx, NetworkX, Shapely, and Google ADK. Command Code DeepSeek and direct Gemini use one runtime interface. Offline execution uses deterministic rules.
+- `backend/app` uses Python 3.12, FastAPI, Pydantic, SQLite, OSMnx, NetworkX, Shapely, and Google ADK. Groq is the primary live provider; Command Code DeepSeek is the automatic secondary; direct Gemini remains the separate judging path. Offline execution uses deterministic rules.
 - `frontend/src` uses React, Vite, TypeScript, Tailwind, and Leaflet. The event feed uses SSE and the offline map uses locally bundled attributed data.
 - `data/{graph,weather,seed,replay}` holds attributed graph and weather inputs, simulated entities and versions, and recorded runs.
 - `docs` holds specs, phase reports, screenshots, and exported diagrams.

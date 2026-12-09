@@ -287,6 +287,7 @@ function normalizeReadiness(value: unknown): ProviderReadiness {
 }
 
 const RUN_MODES: RunMode[] = [
+  "live_groq",
   "live_deepseek",
   "live_gemini",
   "offline_sim",

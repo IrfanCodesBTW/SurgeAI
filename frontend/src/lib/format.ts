@@ -69,6 +69,12 @@ export const MODES: Array<{
   description: string;
 }> = [
   {
+    id: "live_groq",
+    label: "Live Groq",
+    shortLabel: "Groq",
+    description: "Groq GPT-OSS 120B primary, with Command Code DeepSeek secondary.",
+  },
+  {
     id: "live_deepseek",
     label: "Live DeepSeek",
     shortLabel: "DeepSeek",
@@ -119,6 +125,7 @@ export function modeShortLabel(id: RunMode | null | undefined): string {
 
 export function isInteractiveMode(mode: RunMode | null | undefined): boolean {
   return (
+    mode === "live_groq" ||
     mode === "live_deepseek" ||
     mode === "live_gemini" ||
     mode === "offline_sim"

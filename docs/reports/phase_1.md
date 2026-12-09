@@ -49,13 +49,15 @@ The API and deterministic scenario tests include the first implementation of the
 
 ## Live provider gate
 
+The user later supplied Groq and Command Code credentials and changed the primary provider to Groq. The live dependency install was retried successfully after the earlier timeout.
+
 ```text
-COMMAND_CODE_API_KEY: empty in .env; not set in environment
-GOOGLE_API_KEY: empty in .env; not set in environment
-google-adk: not installed after the optional dependency download timed out
+Groq openai/gpt-oss-20b       PASS, schema valid, reported model exact, 453 ms
+Command Code DeepSeek V4.1    PASS, schema valid through ADK, 4,708 ms
+Direct Gemini                 BLOCKED, GOOGLE_API_KEY is empty
 ```
 
-`make preflight` therefore cannot produce the two required schema-validated responses. No live result is claimed. The CLI/provenance path remains a release dependency. The Gemini code path must use the direct Google API, not Vertex/ADC.
+A real S2 run with `live_groq` produced four schema-valid live decisions with zero deterministic fallbacks. One earlier run correctly demonstrated Command Code DeepSeek as the automatic secondary when Groq hit its daily token ceiling. No Gemini result is claimed. The Gemini path must use the direct Google API, not Vertex/ADC. Recorded evidence is in [the provider override](../14_PROVIDER_OVERRIDE.md).
 
 ## Exit decision
 

@@ -7,6 +7,7 @@ export interface ModeAvailabilityView {
 }
 
 const READINESS_KEY: Partial<Record<RunMode, string>> = {
+  live_groq: "groq",
   live_deepseek: "command_code",
   live_gemini: "gemini",
 };

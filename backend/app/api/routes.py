@@ -78,6 +78,7 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
             return JSONResponse(response, status_code=status)
 
     @router.get("/healthz")
+    @router.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "reliefswarm"}
 

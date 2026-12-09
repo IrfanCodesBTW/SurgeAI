@@ -333,6 +333,7 @@ class ScenarioOption(DomainModel):
 
 
 class ProviderReadiness(DomainModel):
+    groq: bool = False
     command_code: bool
     gemini: bool
 

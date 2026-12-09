@@ -11,7 +11,12 @@ export type Sku = (typeof SKUS)[number];
 
 export type EdgeRef = [number, number, number];
 
-export type RunMode = "live_deepseek" | "live_gemini" | "offline_sim" | "replay";
+export type RunMode =
+  | "live_groq"
+  | "live_deepseek"
+  | "live_gemini"
+  | "offline_sim"
+  | "replay";
 
 export type RunStatus = "paused" | "running" | "completed";
 
@@ -19,7 +24,7 @@ export type SimulationSpeed = 1 | 5 | 20;
 
 export type DecisionSource = "llm" | "fallback" | "rule";
 
-export type ProviderId = "command_code" | "gemini";
+export type ProviderId = "groq" | "command_code" | "gemini";
 
 export type OrderStatus =
   | "pending_approval"

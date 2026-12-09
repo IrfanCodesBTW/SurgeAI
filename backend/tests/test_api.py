@@ -11,6 +11,7 @@ def _client(tmp_path: Path) -> TestClient:
         create_app(
             Settings(
                 database_path=tmp_path / "api.sqlite",
+                groq_api_key=None,
                 command_code_api_key=None,
                 google_api_key=None,
                 bound_graph=False,
@@ -62,7 +63,11 @@ def test_start_state_metrics_and_decisions(tmp_path: Path) -> None:
         assert state["scenario_id"] == "S1"
         assert state["status"] == "paused"
         assert state["approval_threshold_paise"] == 5_000_000
-        assert state["provider_readiness"] == {"command_code": False, "gemini": False}
+        assert state["provider_readiness"] == {
+            "groq": False,
+            "command_code": False,
+            "gemini": False,
+        }
         assert client.get("/metrics", params={"run_id": run_id}).status_code == 200
         decisions = client.get("/decisions", params={"run_id": run_id}).json()
         assert decisions["run_id"] == run_id
@@ -120,6 +125,30 @@ def test_live_mode_without_credentials_is_unavailable(tmp_path: Path) -> None:
         )
         assert response.status_code == 503
         assert response.json()["error"]["code"] == "MODE_UNAVAILABLE"
+
+
+def test_replay_allows_speed_and_rejects_mutation(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        replay = client.post(
+            "/scenarios/S2/start",
+            json={"mode": "replay"},
+            headers={"Idempotency-Key": "replay-start"},
+        )
+        assert replay.status_code == 200
+        run_id = replay.json()["run_id"]
+        speed = client.post(
+            "/sim/speed",
+            json={"run_id": run_id, "speed": 5},
+            headers={"Idempotency-Key": "replay-speed"},
+        )
+        assert speed.status_code == 200
+        flood = client.post(
+            "/events/flood-road",
+            json={"run_id": run_id, "edge": [2, 3, 0]},
+            headers={"Idempotency-Key": "replay-flood"},
+        )
+        assert flood.status_code == 409
+        assert flood.json()["error"]["code"] == "REPLAY_READ_ONLY"
 
 
 def test_duplicate_flood_returns_conflict_and_stream_emits(tmp_path: Path) -> None:

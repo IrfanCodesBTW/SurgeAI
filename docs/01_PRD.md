@@ -13,7 +13,7 @@ ReliefSwarm helps a simulated relief coordinator send essential supplies to camp
 | R5 | Coordinate relief orders and deliveries | The five agents exchange typed events. A coordinator can follow demand through allocation, order, dispatch and delivery. Duplicates cannot apply state twice. |
 | R6 | Adapt during emergencies | In S2, a bridge closure immediately invalidates the old route and reroutes the vehicle or holds it if disconnected. Valid-plan changes respect debounce and the minimum gain. |
 | R7 | Control high-value orders | An order strictly above ₹50,000 requires explicit approval. Rejection releases unneeded reserved resources. Every outcome is visible and auditable. |
-| R8 | AI-powered collaboration | The same ADK workflow runs live with Command Code DeepSeek and direct Gemini. Decision records expose provider and model for successful calls, and label fallback. Hard constraints hold with any model result. |
+| R8 | AI-powered collaboration | Groq is the primary live explanation provider, Command Code DeepSeek is the automatic secondary, and direct Gemini remains the separate judging path. Decision records expose the provider and model actually used, and label fallback. Hard constraints hold with any model result. |
 | R9 | Demonstrate the workflow | The dashboard shows the map, agent feed, order approval, scenarios, and before/after scorecard. Controls and notices remain usable at 1280×720. |
 | R10 | Reliable demo and recovery | Interactive offline S2 runs from local fixtures. A separate immutable replay plays with external networking disabled. |
 | R11 | Course-ready package | A clean-clone run follows documented commands. Deliver a submission, architecture diagram, reproducible scenario guide, and both demo lengths. |

@@ -17,6 +17,7 @@ from app.runtime.errors import ApiError
 def test_bound_s2_uses_real_bridge_and_manifest_detour(tmp_path) -> None:
     settings = Settings(
         database_path=tmp_path / "bound.sqlite",
+        groq_api_key=None,
         command_code_api_key=None,
         google_api_key=None,
         bound_graph=True,
@@ -53,6 +54,7 @@ def test_bound_s2_uses_real_bridge_and_manifest_detour(tmp_path) -> None:
 def test_replay_is_validated_read_only_and_allows_playback_speed(tmp_path) -> None:
     settings = Settings(
         database_path=tmp_path / "replay.sqlite",
+        groq_api_key=None,
         command_code_api_key=None,
         google_api_key=None,
         bound_graph=True,

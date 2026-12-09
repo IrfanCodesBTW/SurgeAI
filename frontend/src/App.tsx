@@ -39,7 +39,7 @@ export default function App() {
   const { state, permissions, lastAnnouncement, actions } = useDashboard();
   const roads = useRoads(state.snapshot?.graph_id ?? null);
   const [scenarioId, setScenarioId] = useState("S2");
-  const [mode, setMode] = useState<RunMode>("live_deepseek");
+  const [mode, setMode] = useState<RunMode>("live_groq");
   const runId = state.snapshot?.run_id ?? null;
 
   useEffect(() => {

@@ -112,11 +112,14 @@ class Engine:
         return graph
 
     def available_modes(self) -> list[str]:
-        modes = ["offline_sim"]
+        modes: list[str] = []
+        if self.settings.groq_api_key is not None:
+            modes.append("live_groq")
         if self.settings.command_code_api_key is not None:
             modes.append("live_deepseek")
         if self.settings.google_api_key is not None:
             modes.append("live_gemini")
+        modes.append("offline_sim")
         if (PROJECT_ROOT / "data/replay/S2.jsonl").is_file():
             modes.append("replay")
         return modes
@@ -1852,6 +1855,7 @@ class Engine:
         if state is None:
             return StateProjection(
                 provider_readiness=ProviderReadiness(
+                    groq=self.settings.groq_api_key is not None,
                     command_code=self.settings.command_code_api_key is not None,
                     gemini=self.settings.google_api_key is not None,
                 ),
@@ -1890,6 +1894,7 @@ class Engine:
                 "entities": "simulated",
             },
             provider_readiness=ProviderReadiness(
+                groq=self.settings.groq_api_key is not None,
                 command_code=self.settings.command_code_api_key is not None,
                 gemini=self.settings.google_api_key is not None,
             ),

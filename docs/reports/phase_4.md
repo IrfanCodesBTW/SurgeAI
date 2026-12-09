@@ -6,7 +6,7 @@ This checkpoint adds the five role agents and the bounded live-model narrator. D
 
 - Explicit Hazard, Fleet, Supplier, Route, and Dispatcher role agents.
 - Strict JSON `Advice` output model with a 250-character summary limit and role-specific advisory fields.
-- ADK adapter for Command Code DeepSeek through LiteLLM and direct Gemini through the Google API.
+- Groq HTTP adapter as the primary live path, Command Code DeepSeek through LiteLLM/ADK as the automatic secondary, and direct Gemini through the Google API for judging.
 - Four-second attempt bound, one retry, strict validation, and deterministic fallback.
 - Live success records source `llm` with `command_code` or `gemini`; failed output records `fallback` with no provider/model label.
 - Offline/replay roles record source `rule` and make zero outbound calls.

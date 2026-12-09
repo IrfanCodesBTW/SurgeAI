@@ -10,7 +10,7 @@ Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fle
 - SQLite state/journal with a global event cursor, command receipts, decisions, an active-run pointer, and atomic state + event commits.
 - Deterministic S1–S5 scenarios using integer simulation milliseconds, exact keyed edges, stock reservations, capacity checks, approval gating, and committed delivery effects.
 - A bound S2 over the cached Hyderabad graph: the truck pauses at the bridge approach, the selected closure blocks the full directed bridge group, and routing commits the manifest detour.
-- Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation through ADK. Command Code DeepSeek is the primary live provider; direct Gemini is the judging provider. Failed/invalid model output is labeled fallback and cannot change a validated decision.
+- Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation. Groq GPT-OSS 20B is the primary live provider; Command Code DeepSeek V4.1 Flash is the automatic secondary; direct Gemini remains the separate judging path. Failed/invalid model output is labeled fallback and cannot change a validated decision.
 - React, TypeScript, Tailwind, and Leaflet dashboard with a local vector map, keyed road picker, flood control, decision feed, approval panel, scorecard, provenance, replay policy, and reconnect recovery.
 - JSONL recording for the bound S2 and a replay mode that validates the recording, makes no provider calls, and blocks state-changing controls.
 
@@ -37,20 +37,21 @@ The dashboard runs at http://127.0.0.1:5173 and proxies root API paths to http:/
 
 ## Live providers
 
-Copy `.env.example` to `.env` and set `COMMAND_CODE_API_KEY` and `GOOGLE_API_KEY` locally. Never put credentials in Vite variables or commit `.env`.
+Copy `.env.example` to `.env` and set `GROQ_API_KEY` and `COMMAND_CODE_API_KEY`; set `GOOGLE_API_KEY` for the separate Gemini judging path. Never put credentials in Vite variables or commit `.env`.
 
 ```sh
 make preflight
 ```
 
-The preflight uses the same ADK workflow with Command Code DeepSeek and direct Gemini, validates the structured response, and reports only safe metadata. The live gate is only passed by an actual authenticated call; this checkout currently has no provider credentials, so live modes are correctly shown as unavailable.
+The preflight checks Groq, Command Code DeepSeek through ADK, and direct Gemini separately, validates the structured response, and reports only safe metadata. The live gate is only passed by an actual authenticated call. Gemini remains unavailable until a Google credential is supplied.
 
 ## Modes
 
 | Mode | Behavior |
 | --- | --- |
-| `live_deepseek` | Primary DeepSeek V4.1 Flash narration through Command Code ADK/LiteLLM |
-| `live_gemini` | Direct Google Gemini narration through the same ADK workflow |
+| `live_groq` | Primary Groq GPT-OSS 20B narration; Command Code DeepSeek is the automatic secondary |
+| `live_deepseek` | Command Code DeepSeek V4.1 Flash-only comparison mode |
+| `live_gemini` | Direct Google Gemini narration through the ADK judging path |
 | `offline_sim` | Fully interactive deterministic simulation with local data and no external calls |
 | `replay` | Validated local recording with playback controls and state mutations disabled |
 

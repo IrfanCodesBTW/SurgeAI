@@ -8,7 +8,7 @@ All supply, camp, vehicle, closure and local risk fixtures here are simulated. T
 
 ## Shared synthetic fixture
 
-All scenarios use seed 73, unique run IDs and the same sorted ID order. Each scenario starts from its declared snapshot. IDs below are literal fixture IDs. Source order is input for deterministic scenario scheduling, never a random tie breaker. At each simulation time, apply external inputs in their listed order, reconcile all affected resources, then make a single final planning decision for the batch. Apply an explicit hard invalidation before advancing the truck beyond the closure. Advance with 1000 ms ticks. Position offset and route durations use the unit rules in [data contracts](04_DATA_CONTRACTS.md). Scenario timestamps name the `sim_time_ms` field. Use `live_deepseek`, `live_gemini`, `offline_sim`, and `replay` as the four mode IDs.
+All scenarios use seed 73, unique run IDs and the same sorted ID order. Each scenario starts from its declared snapshot. IDs below are literal fixture IDs. Source order is input for deterministic scenario scheduling, never a random tie breaker. At each simulation time, apply external inputs in their listed order, reconcile all affected resources, then make a single final planning decision for the batch. Apply an explicit hard invalidation before advancing the truck beyond the closure. Advance with 1000 ms ticks. Position offset and route durations use the unit rules in [data contracts](04_DATA_CONTRACTS.md). Scenario timestamps name the `sim_time_ms` field. Use `live_groq`, `live_deepseek`, `live_gemini`, `offline_sim`, and `replay` as the five mode IDs.
 
 ### Graph
 

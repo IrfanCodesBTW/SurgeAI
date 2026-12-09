@@ -33,7 +33,9 @@ class StateProjection(ResponseModel):
     weather: dict[str, Any] | None = None
     provenance: dict[str, Any] = Field(default_factory=dict)
     provider_readiness: ProviderReadiness = Field(
-        default_factory=lambda: ProviderReadiness(command_code=False, gemini=False)
+        default_factory=lambda: ProviderReadiness(
+            groq=False, command_code=False, gemini=False
+        )
     )
     available_modes: list[str] = Field(
         default_factory=lambda: ["live_deepseek", "live_gemini", "offline_sim", "replay"]

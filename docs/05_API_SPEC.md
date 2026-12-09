@@ -32,7 +32,7 @@ The empty metrics response above is valid before the first scorecard frame. The 
 
 | Endpoint | JSON request example | Successful response |
 | --- | --- | --- |
-| `POST /scenarios/{name}/start` | For `/scenarios/S2/start`, `{"mode":"live_deepseek","seed":73}`. Select one of `live_deepseek`, `live_gemini`, `offline_sim`, or `replay` before starting. Optional seed is the scenario default when omitted. | `200` receipt with new run ID. Initialize at simulation time 0, paused at 1×. The client refreshes state then subscribes to the new run. |
+| `POST /scenarios/{name}/start` | For `/scenarios/S2/start`, `{"mode":"live_groq","seed":73}`. Select one of `live_groq`, `live_deepseek`, `live_gemini`, `offline_sim`, or `replay` before starting. Optional seed is the scenario default when omitted. | `200` receipt with new run ID. Initialize at simulation time 0, paused at 1×. The client refreshes state then subscribes to the new run. |
 | `POST /sim/play` | `{"run_id":"9d7e6ca0-12d3-46be-a57d-a58a6292d41d"}` | `200` receipt. Setting play again leaves the clock state unchanged. |
 | `POST /sim/pause` | `{"run_id":"9d7e6ca0-12d3-46be-a57d-a58a6292d41d"}` | `200` receipt. Setting pause again leaves the clock state unchanged. |
 | `POST /sim/speed` | `{"run_id":"9d7e6ca0-12d3-46be-a57d-a58a6292d41d","speed":5}` | `200` receipt. Accept `1`, `5`, `20`. Speed affects presentation and clock tick delivery. |

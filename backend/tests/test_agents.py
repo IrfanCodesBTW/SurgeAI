@@ -30,6 +30,7 @@ class FailingNarrator(Narrator):
 def _live_settings(tmp_path: Path) -> Settings:
     return Settings(
         database_path=tmp_path / "agents.sqlite",
+        groq_api_key=None,
         command_code_api_key=SecretStr("test-key"),
         google_api_key=None,
         bound_graph=False,
@@ -96,6 +97,18 @@ def test_narrator_rejects_invalid_json_before_fallback(tmp_path: Path) -> None:
     )
     assert result.source == "fallback"
     assert result.attempts == 2
+
+
+def test_groq_is_listed_as_primary_live_mode_when_configured(tmp_path: Path) -> None:
+    settings = Settings(
+        database_path=tmp_path / "groq.sqlite",
+        groq_api_key=SecretStr("test-key"),
+        command_code_api_key=SecretStr("secondary-key"),
+        google_api_key=None,
+        bound_graph=False,
+    )
+    engine = Engine(settings, Store(settings.database_path))
+    assert engine.available_modes()[:2] == ["live_groq", "live_deepseek"]
 
 
 def test_each_role_owns_its_name(tmp_path: Path) -> None:

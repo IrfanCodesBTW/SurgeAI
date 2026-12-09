@@ -55,7 +55,10 @@ export function computePermissions(input: PermissionInput): Permissions {
   } = input;
   const replay = mode === "replay";
   const interactive =
-    mode === "live_deepseek" || mode === "live_gemini" || mode === "offline_sim";
+    mode === "live_groq" ||
+    mode === "live_deepseek" ||
+    mode === "live_gemini" ||
+    mode === "offline_sim";
   const ready = apiReady && !recovering;
   const notCompleted = status !== "completed";
   const canPlay =

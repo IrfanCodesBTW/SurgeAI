@@ -32,6 +32,7 @@ export function ProvenancePanel({ state }: ProvenancePanelProps) {
   const snapshot = state.snapshot;
   const weather = snapshot?.weather;
   const current = state.metrics?.current;
+  const groq = providerStatus(snapshot, "live_groq");
   const deepseek = providerStatus(snapshot, "live_deepseek");
   const gemini = providerStatus(snapshot, "live_gemini");
   const hazards = snapshot?.hazards ?? [];
@@ -99,6 +100,20 @@ export function ProvenancePanel({ state }: ProvenancePanelProps) {
       </p>
 
       <div className="provider-readiness">
+        <span
+          className={`readiness-dot${groq.available === false ? " is-off" : groq.available === null ? " is-unknown" : ""}`}
+          aria-hidden="true"
+        />
+        <div>
+          <strong>{groq.label}</strong>
+          <span>
+            {groq.available === false
+              ? (groq.detail ?? "Not configured")
+              : groq.available === null
+                ? "Readiness not reported"
+                : (groq.detail ?? "Configured")}
+          </span>
+        </div>
         <span
           className={`readiness-dot${deepseek.available === false ? " is-off" : deepseek.available === null ? " is-unknown" : ""}`}
           aria-hidden="true"

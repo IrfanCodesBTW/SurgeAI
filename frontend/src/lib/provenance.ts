@@ -1,6 +1,7 @@
 import type { Decision, ProviderId, RunMode } from "../api/types";
 
 export type BadgeTone =
+  | "groq"
   | "deepseek"
   | "gemini"
   | "fallback"
@@ -16,12 +17,13 @@ export interface ProvenanceBadge {
 }
 
 const PROVIDER_LABELS: Record<ProviderId, string> = {
+  groq: "Groq",
   command_code: "DeepSeek",
   gemini: "Gemini",
 };
 
 export function providerLabel(provider: string | null | undefined): string {
-  if (provider === "command_code" || provider === "gemini") {
+  if (provider === "groq" || provider === "command_code" || provider === "gemini") {
     return PROVIDER_LABELS[provider];
   }
   return provider ? provider : "unknown provider";
@@ -41,6 +43,14 @@ export function decisionBadge(
   const modelNote = decision.model_id ? ` · ${decision.model_id}` : "";
 
   if (decision.source === "llm") {
+    if (decision.provider === "groq") {
+      return {
+        label: "Groq",
+        tone: "groq",
+        title: `Live Groq response${modelNote}`,
+        recorded,
+      };
+    }
     if (decision.provider === "command_code") {
       return {
         label: "DeepSeek",

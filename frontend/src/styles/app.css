@@ -482,6 +482,12 @@ ol {
   white-space: nowrap;
 }
 
+.badge-groq {
+  color: #b8f5c9;
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.09);
+}
+
 .badge-deepseek {
   color: #b9ecff;
   border-color: rgba(101, 228, 248, 0.45);
