@@ -24,9 +24,14 @@ test("empty dashboard has no serious accessibility violations", async ({ page })
 });
 
 test("S2 flood detour works with the keyboard-only road picker", async ({ page }) => {
+  const roadsLoaded = page.waitForResponse(
+    (response) => response.url().includes("/map/roads") && response.ok(),
+  );
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start" })).toBeEnabled();
   await page.getByLabel("Mode").selectOption("offline_sim");
   await page.getByRole("button", { name: "Start" }).click();
+  await roadsLoaded;
 
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "20×" }).click();
