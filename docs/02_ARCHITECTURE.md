@@ -10,10 +10,9 @@ flowchart LR
   API -->|snapshot and SSE| UI
   API --> CMD[Command handlers]
   CMD --> DB[(SQLite state and event journal)]
-  DB --> BUS[Typed event bus]
-  BUS --> AG[Five ADK agents]
-  AG --> TOOLS[Routing, capacity, inventory and scoring tools]
-  AG --> LLM[Model adapter]
+  CMD --> TOOLS[Routing, capacity, inventory and scoring]
+  CMD --> NARR[Five role narrators]
+  NARR --> LLM[Bounded model adapter]
   LLM --> D[Command Code and DeepSeek]
   LLM --> G[Direct Gemini API]
   LLM --> F[Deterministic fallback]
@@ -38,14 +37,14 @@ flowchart TD
   J --> V[Dashboard and replay export]
 ```
 
-The journal is the durable outbox. A domain transaction writes state changes and their events together. Dispatch reads persisted events in sequence and uses per-agent consumption keys to avoid duplicate effects. The UI resumes from the last committed sequence. A single writer serializes mutating units of work, including simulation ticks. Agent/provider calls run outside SQLite write transactions. Before applying a candidate plan, recheck its revisions, current edge passability, remaining stock, vehicle capacity and order status.
+The journal is the durable outbox. Each command validates the domain rules inside the engine, then writes state changes and their events together. There is no separate consumer or agent bus: the engine owns every state transition, and the SSE stream projects the committed journal to the dashboard. The UI resumes from the last committed sequence. A single writer serializes mutating units of work, including simulation ticks. Model calls run outside SQLite write transactions. Before applying a candidate plan, recheck its revisions, current edge passability, remaining stock, vehicle capacity and order status.
 
 ### State ownership
 
-- Hazard projects observed weather and explicit closures. Fleet manages simulated position and breakdown. Supplier manages queries, quotes, and reservations. Route computes viable paths against a graph revision. Dispatcher coordinates plans and creates orders.
-- Agent actions publish typed events and use domain commands for writes. The Dispatcher never makes a sibling agent call directly.
+- The engine owns hazard projection, simulated vehicle position and breakdown, supplier quotes and reservations, route validation, and order/plan state. The five role names describe which part of the engine produced a decision.
+- Commands publish typed events through the engine. A role narrator never writes state and never calls another role.
 - The graph snapshot has stable keyed directed edges. A route retains that sequence for validation, movement, estimates, and rendering.
-- An LLM proposes bounded judgment or a concise decision explanation. The runtime validates the response, retries once for retryable failure, then applies a deterministic fallback. The agent records provenance. Any domain write is checked against the latest state.
+- A narrator asks a live model only for a concise explanation of a completed decision. The runtime validates the response against a strict schema, retries once for retryable failure, then applies a deterministic fallback. The decision records provenance. Every domain write is checked against the latest state before any narration happens.
 - The backend runner advances the simulation in integer 1000 ms ticks. A pending hard invalidation holds affected movement at its current simulated time. Model requests use the bounded wall-clock budget documented in [assumptions](00_ASSUMPTIONS.md). Record wall latency separately for live diagnostics.
 
 ## Flood reroute sequence

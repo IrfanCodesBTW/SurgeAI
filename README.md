@@ -1,6 +1,6 @@
 # Surge AI
 
-Surge AI is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. Five role agents share typed events, exclude exact blocked directed road edges from routes, and expose the reasoning behind each plan. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
+Surge AI is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. A deterministic engine owns routing, inventory, capacity, approvals and delivery state, and excludes exact blocked directed road edges from every route. Five role narrators (Hazard, Fleet, Supplier, Route, Dispatcher) explain decisions that are already validated, through a bounded, schema-checked model layer that cannot change state. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
 
 Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fleets, and demonstrated hazards are simulated. Injected closures are scenario events, not observed road conditions.
 

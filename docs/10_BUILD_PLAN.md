@@ -1,5 +1,7 @@
 # Build plan
 
+> **Historical planning record.** This file is the Phase 0 plan, not a description of the shipped system. The implemented design is documented in [architecture](02_ARCHITECTURE.md) and [role narration specifications](03_AGENT_SPECS.md): a deterministic engine owns state, and five role narrators explain validated decisions. Items below that mention a typed bus or per-role tools were design intentions and were not implemented.
+
 ## Evidence and sequencing
 
 The [build brief](../Surge%20AI%20Build%20Brief.md) accepts two live providers and a separate offline rehearsal. The [API research](../Surge%20AI%20Research%20and%20API%20Requirements.md#apis-and-credentials) documents provider URLs and the SDK adapter, while successful authenticated calls and the exact model IDs still need verification on the target environment. Test those first after the existing `GO` checkpoint so provider issues surface before the orchestration and UI depend on them. Start with deterministic graph and inventory tools because both live modes and offline simulation need the same reliable state changes.
