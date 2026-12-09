@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -69,6 +69,36 @@ describe("dashboard shell without a backend run", () => {
     expect(
       screen.getByText(/Suppliers, vehicles, camps and demonstrated hazards/),
     ).toBeTruthy();
+  });
+
+  it("preselects the Gemini judging profile when it is configured", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/map/roads")) {
+          return jsonResponse({ type: "FeatureCollection", features: [] });
+        }
+        if (url.includes("/state")) {
+          return jsonResponse({
+            ...emptyState,
+            available_modes: [
+              { mode: "live_gemini", available: true, reason: null },
+              { mode: "offline_sim", available: true, reason: null },
+              { mode: "replay", available: true, reason: null },
+            ],
+          });
+        }
+        return jsonResponse({ error: { code: "NOT_FOUND", message: "no" } }, 404);
+      }),
+    );
+
+    render(<App />);
+
+    const select = (await screen.findByRole("combobox", {
+      name: "Mode",
+    })) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe("live_gemini"));
   });
 
   it("shows a retryable API error instead of pretending to be live", async () => {

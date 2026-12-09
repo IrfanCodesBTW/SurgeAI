@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { EdgeRef, RunMode } from "./api/types";
 import { useDashboard } from "./hooks/useDashboard";
 import { useRoads } from "./hooks/useRoads";
@@ -49,6 +49,7 @@ export default function App() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [selectedCampId, setSelectedCampId] = useState<string | null>(null);
   const [focusEdge, setFocusEdge] = useState<EdgeRef | null>(null);
+  const initialModeApplied = useRef(false);
   const runId = state.snapshot?.run_id ?? null;
   const autoVehicleId =
     state.snapshot?.vehicles.find((vehicle) => vehicle.status === "en_route")
@@ -71,6 +72,29 @@ export default function App() {
     setMode(snapshot.mode);
     // Only follow the active run; do not overwrite a choice made before Start.
   }, [runId]);
+
+  useEffect(() => {
+    const snapshot = state.snapshot;
+    if (initialModeApplied.current || !snapshot || snapshot.run_id) {
+      return;
+    }
+    const modes = snapshot.available_modes
+      .filter((entry) => entry.available)
+      .map((entry) => entry.mode);
+    if (modes.length === 0) {
+      return;
+    }
+    initialModeApplied.current = true;
+    if (modes.includes("live_gemini")) {
+      setMode("live_gemini"); // judging profile
+    } else if (modes.includes("live_groq")) {
+      setMode("live_groq");
+    } else if (modes.includes("live_deepseek")) {
+      setMode("live_deepseek");
+    } else if (modes.includes("offline_sim")) {
+      setMode("offline_sim");
+    }
+  }, [state.snapshot]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
