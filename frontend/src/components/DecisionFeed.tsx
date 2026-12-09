@@ -70,7 +70,12 @@ export function DecisionFeed({ state, decisions, mode }: DecisionFeedProps) {
         </p>
       ) : null}
 
-      <div className="decision-scroll">
+      <div
+        className="decision-scroll"
+        role="region"
+        aria-label="Decision history"
+        tabIndex={0}
+      >
         {state.loading && decisions.length === 0 ? (
           <div className="empty-state">
             <span className="spinner" aria-hidden="true" />
