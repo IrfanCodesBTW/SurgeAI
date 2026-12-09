@@ -1,0 +1,25 @@
+# Split deployment evidence
+
+Frontend (Vercel): https://surge-ai-sigma.vercel.app
+API (Render):      https://surge-ai-api.onrender.com
+
+Render /readyz (2026-12-09):
+{"status":"ready","service":"surgeai","database":"ok","modes":["live_groq","live_gemini","offline_sim","replay"],"bound_graph":true}
+
+Render smoke test:
+PASS readyz, index, state schema, S2 flood + reroute, 9 decisions, SSE, provider-free replay, 409 replay mutation.
+
+Vercel fix:
+The first VITE_API_BASE_URL value was saved corrupted ("https//surge-ai-api.onrender.com" and duplicated),
+causing ERR_NAME_NOT_RESOLVED. The variable was deleted and recreated as Config with
+VITE_API_BASE_URL=https://surge-ai-api.onrender.com for Production and Preview, then redeployed.
+
+Vercel verification:
+- Recorded replay started from the deployed page.
+- SSE-driven clock advanced 00:00 -> 03:25 with 5 recorded decisions.
+- No browser console errors.
+- Screenshot: docs/screenshots/vercel-render-deployed-1280x720.png
+
+Limits:
+- Render free instance sleeps after inactivity (cold start) and uses ephemeral /tmp SQLite; runs reset on restart/redeploy.
+- Rotate the Groq and Gemini keys after the demo because they were pasted into chat.
