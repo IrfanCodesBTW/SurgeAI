@@ -1,0 +1,191 @@
+uv lock --project backend --check
+Resolved 124 packages in 3ms
+cd backend && uv run --locked --no-sync ruff check --no-cache app tests
+All checks passed!
+cd backend && uv run --locked --no-sync mypy
+Success: no issues found in 39 source files
+/Library/Developer/CommandLineTools/usr/bin/make test
+cd backend && uv run --locked --no-sync pytest --cov=app --cov-report=term-missing --cov-fail-under=75
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.14.10, cov-7.1.0, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 65 items
+
+tests/test_adapter.py .....                                              [  7%]
+tests/test_agents.py .....                                               [ 15%]
+tests/test_api.py .........                                              [ 29%]
+tests/test_bound_s2.py ..                                                [ 32%]
+tests/test_data.py ..                                                    [ 35%]
+tests/test_events.py ....                                                [ 41%]
+tests/test_limits.py .....                                               [ 49%]
+tests/test_readiness.py ......                                           [ 58%]
+tests/test_replay.py .                                                   [ 60%]
+tests/test_replay_playback.py .                                          [ 61%]
+tests/test_routing.py .......                                            [ 72%]
+tests/test_scaffold.py .                                                 [ 73%]
+tests/test_scenarios.py ..........                                       [ 89%]
+tests/test_static.py .                                                   [ 90%]
+tests/test_stream.py ...                                                 [ 95%]
+tests/test_weather.py ...                                                [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+app/__init__.py                    0      0   100%
+app/agents/__init__.py             0      0   100%
+app/agents/roles.py               35      0   100%
+app/api/__init__.py                0      0   100%
+app/api/limits.py                 56      5    91%   32, 49, 66, 69, 75
+app/api/routes.py                128     18    86%   113, 134, 136, 163, 169, 193-196, 236, 264, 293, 308, 323, 338, 353, 369, 384
+app/api/stream.py                 42     12    71%   27, 32, 40, 45, 47-48, 53-58
+app/config.py                     43      0   100%
+app/db/__init__.py                 0      0   100%
+app/db/store.py                  107      6    94%   147-149, 247-249
+app/llm/__init__.py                0      0   100%
+app/llm/adapter.py               128     68    47%   101, 119-156, 161-173, 218-286
+app/llm/preflight.py             109    109     0%   3-216
+app/llm/schemas.py                11      0   100%
+app/main.py                       83      2    98%   76-77
+app/models/__init__.py             0      0   100%
+app/models/commands.py            50      1    98%   20
+app/models/domain.py             258      7    97%   36, 38, 54, 114, 136, 160, 237
+app/models/enums.py               22      0   100%
+app/models/events.py              35      2    94%   118, 131
+app/models/responses.py           38      0   100%
+app/models/seed.py                73      4    95%   32, 34, 52, 70
+app/runtime/__init__.py            0      0   100%
+app/runtime/engine.py            754    126    83%   162, 287-288, 307, 310-311, 373, 402-404, 408-410, 499, 585, 624-628, 635, 649, 672-673, 706, 741-742, 786-790, 925, 927, 962-965, 1037, 1116, 1202, 1222, 1323, 1333, 1429, 1457, 1657-1692, 1695-1729, 1732-1745, 1753, 1790-1808, 1821, 1835-1880, 1894, 1900, 1985, 1989, 1993, 1996, 2056, 2069, 2073
+app/runtime/errors.py             11      0   100%
+app/runtime/metrics.py           110      6    95%   105, 120, 124, 128, 131, 182
+app/runtime/registry.py            6      0   100%
+app/runtime/state.py              55      0   100%
+app/runtime/worker.py             27      8    70%   26-31, 34-36
+app/sim/__init__.py                0      0   100%
+app/sim/movement.py               76     13    83%   26, 44-49, 56, 58, 61, 72, 79-80
+app/sim/record.py                 59     59     0%   3-108
+app/sim/replay.py                 28      7    75%   18, 21, 23, 32, 34, 36, 38
+app/sim/scenarios.py             134      2    99%   117, 257
+app/tools/__init__.py              0      0   100%
+app/tools/graph.py               100      6    94%   45-46, 53, 75, 115, 117
+app/tools/study_graph.py         152    152     0%   3-280
+app/tools/validate_data.py        67     17    75%   19, 26, 28, 34, 36, 38, 45, 52, 55, 57, 59, 62, 69, 72, 79, 86, 100
+app/tools/weather_fixture.py      54     54     0%   3-86
+------------------------------------------------------------
+TOTAL                           2851    684    76%
+Required test coverage of 75% reached. Total coverage: 76.01%
+============================== 65 passed in 7.19s ==============================
+npm --prefix frontend run test
+
+> surge-ai-dashboard@0.0.0 test
+> vitest run --coverage
+
+
+ RUN  v5.1.2 /Users/irfancodesbtw/My Workspace/My Projects/Emergency Response & Supply Chain Swarm/frontend
+      Coverage enabled with v8
+
+
+ Test Files  11 passed (11)
+      Tests  69 passed (69)
+   Start at  15:17:55
+   Duration  1.16s (environment 62%, setup 18%, tests 13%, worker 4%, import 2%, transform 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   45.54 |    41.14 |   44.87 |   45.71 |                   
+ src               |   49.48 |    61.53 |   34.37 |      50 |                   
+  App.tsx          |   51.61 |       64 |   34.37 |   52.22 | ...45-150,173-269 
+  main.tsx         |       0 |        0 |     100 |       0 | 7-13              
+ src/api           |   48.98 |    41.09 |   52.85 |   49.18 |                   
+  client.ts        |   70.83 |    51.48 |   72.72 |   71.57 | ...31,351,385,395 
+  normalize.ts     |   34.22 |     35.6 |   43.75 |   34.22 | ...53,457,489,521 
+ src/components    |   28.77 |    27.65 |   31.01 |   28.77 |                   
+  ...ovalPanel.tsx |   91.66 |    74.73 |    87.5 |   91.17 | 113-114,188       
+  DecisionFeed.tsx |   26.66 |     27.9 |    12.5 |   26.66 | ...1,28-30,53-155 
+  Header.tsx       |   53.57 |    38.96 |   53.12 |   52.77 | ...67-332,350,465 
+  MapPanel.tsx     |    61.7 |    32.78 |    40.9 |   63.04 | ...17,233,335-336 
+  MapView.tsx      |       0 |        0 |       0 |       0 | 34-797            
+  ...ancePanel.tsx |   66.66 |    37.68 |      50 |   66.66 | 21-25,40,197-198  
+  ReliefNow.tsx    |    37.5 |    24.32 |   15.62 |      40 | ...98-400,403,407 
+  RoadPicker.tsx   |   27.83 |    11.76 |      28 |   28.12 | ...45-185,214-303 
+  Scorecard.tsx    |   66.66 |    42.64 |      40 |   66.66 | 28-32,40-42,58-61 
+  StatusBanner.tsx |     100 |    53.65 |     100 |     100 | 18-20,28-104      
+ src/components/ui |     100 |    70.96 |     100 |     100 |                   
+  primitives.tsx   |     100 |    70.96 |     100 |     100 | ...91,105,142-189 
+ src/hooks         |   39.29 |    26.86 |   28.84 |   39.52 |                   
+  useDashboard.ts  |   40.57 |    32.18 |   18.91 |   41.04 | ...89,493,497,503 
+  ...ventStream.ts |   12.28 |      7.5 |   28.57 |   12.28 | 27-28,61-136      
+  useRoads.ts      |      92 |    71.42 |      75 |   95.65 | 41                
+ src/lib           |   70.54 |    67.53 |   74.07 |   70.62 |                   
+  edges.ts         |    42.3 |    34.04 |   42.85 |    42.3 | ...31,35-39,52-64 
+  format.ts        |      62 |     61.6 |      68 |   61.85 | ...69,281,290-325 
+  metrics.ts       |    91.3 |    88.52 |     100 |    90.9 | 13,25             
+  ...ailability.ts |   66.66 |    35.89 |     100 |   65.51 | ...59,66,74,84-91 
+  provenance.ts    |   94.73 |     90.9 |     100 |   94.73 | 27                
+  roads.ts         |   73.79 |    68.14 |   69.23 |   74.46 | ...43,351,365-373 
+  sse.ts           |   70.58 |     62.5 |   88.88 |   70.58 | ...50,158,171-187 
+ src/state         |   64.63 |     49.6 |      80 |   64.63 |                   
+  ...ardReducer.ts |   64.63 |     49.6 |      80 |   64.63 | ...93,413,429-438 
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 45.54% ( 879/1930 )
+Branches     : 41.14% ( 952/2314 )
+Functions    : 44.87% ( 197/439 )
+Lines        : 45.71% ( 865/1892 )
+================================================================================
+npm --prefix frontend run build
+
+> surge-ai-dashboard@0.0.0 build
+> npm run typecheck && vite build
+
+
+> surge-ai-dashboard@0.0.0 typecheck
+> tsc --noEmit
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 45 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.41 kB
+dist/assets/plus-jakarta-sans-latin-B2KjpZfh.woff2   27.27 kB
+dist/assets/jetbrains-mono-latin-Db4Uuiha.woff2      31.34 kB
+dist/assets/index-CNooSy7k.css                       68.73 kB │ gzip: 17.44 kB
+dist/assets/MapPanel-BIuYnyOv.js                    171.56 kB │ gzip: 50.52 kB
+dist/assets/index-B1r7Kq19.js                       308.91 kB │ gzip: 94.16 kB
+
+✓ built in 100ms
+python3 scripts/check_bundle.py
+MapPanel-BIuYnyOv.js: 171564 bytes
+index-B1r7Kq19.js: 308916 bytes
+bundle check passed: 2 chunk(s), max 350000 bytes
+python3 scripts/check_contrast.py
+PASS 17.39:1  ink on card
+PASS 15.72:1  text on card
+PASS  6.01:1  muted on card
+PASS  5.03:1  muted-2 on card
+PASS  5.75:1  orange-ink on card
+PASS  5.93:1  amber on card
+PASS  5.37:1  green on card
+PASS  6.57:1  red on card
+PASS  6.70:1  blue on card
+PASS 17.39:1  white on navy
+/Library/Developer/CommandLineTools/usr/bin/make data-check
+cd backend && uv run --locked --no-sync python -m app.tools.validate_data
+{
+  "graph_load_ms": 592,
+  "graph_nodes": 25847,
+  "graph_edges": 47401,
+  "supplier_count": 4,
+  "camp_count": 5,
+  "vehicle_count": 6,
+  "weather_samples": 24
+}
