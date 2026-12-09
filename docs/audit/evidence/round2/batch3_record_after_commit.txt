@@ -1,0 +1,6 @@
+cd backend && uv run --locked --no-sync python -m app.sim.record --scenario S2 --output ../data/replay/S2.jsonl
+{
+  "events": 527,
+  "snapshots": 262,
+  "final_sim_ms": 260906
+}

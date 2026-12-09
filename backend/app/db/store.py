@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterator
 from uuid import UUID, uuid4
 
+from app.models.domain import Decision
 from app.models.events import EventEnvelope
 from app.runtime.state import WorldState
 
@@ -158,9 +159,12 @@ class Store:
         return WorldState.model_validate_json(row["state_json"]) if row else None
 
     def append(
-        self, state: WorldState, pending: list[dict[str, Any]]
+        self,
+        state: WorldState,
+        pending: list[dict[str, Any]],
+        decisions: list[Decision] | None = None,
     ) -> list[EventEnvelope]:
-        """Commit state and pending events atomically, assigning global sequence numbers."""
+        """Commit state, decisions and pending events in one transaction."""
 
         with self._lock, self.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -196,6 +200,34 @@ class Store:
                         ),
                     )
                     envelopes.append(envelope)
+                if decisions:
+                    decision_seq = {
+                        item["payload"]["decision_id"]: envelope.seq
+                        for item, envelope in zip(pending, envelopes, strict=False)
+                        if item["type"] == "DecisionRecorded"
+                    }
+                    for decision in decisions:
+                        decision_sequence = decision_seq.get(decision.decision_id)
+                        if decision_sequence is None:
+                            continue
+                        decision.seq = decision_sequence
+                        connection.execute(
+                            "INSERT OR REPLACE INTO decisions(run_id, decision_id, seq, "
+                            "sim_time_ms, agent, action, source, provider, model_id, "
+                            "payload_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                            (
+                                state.run_id,
+                                decision.decision_id,
+                                decision_sequence,
+                                decision.sim_time_ms,
+                                decision.agent,
+                                decision.action,
+                                decision.source,
+                                decision.provider,
+                                decision.model_id,
+                                json.dumps(decision.model_dump(mode="json"), separators=(",", ":")),
+                            ),
+                        )
                 if envelopes:
                     state.run.last_seq = envelopes[-1].seq
                 connection.execute(
@@ -235,27 +267,6 @@ class Store:
             )
             for row in rows
         ]
-
-    def record_decision(
-        self, run_id: str, seq: int, sim_time_ms: int, payload: dict[str, Any]
-    ) -> None:
-        with self.connect() as connection:
-            connection.execute(
-                "INSERT OR REPLACE INTO decisions(run_id, decision_id, seq, sim_time_ms, agent, "
-                "action, source, provider, model_id, payload_json) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (
-                    run_id,
-                    payload["decision_id"],
-                    seq,
-                    sim_time_ms,
-                    payload["agent"],
-                    payload["action"],
-                    payload["source"],
-                    payload.get("provider"),
-                    payload.get("model_id"),
-                    json.dumps(payload, separators=(",", ":")),
-                ),
-            )
 
     def decision_rows(self, run_id: str, after_seq: int, limit: int) -> list[dict[str, Any]]:
         with self.connect() as connection:

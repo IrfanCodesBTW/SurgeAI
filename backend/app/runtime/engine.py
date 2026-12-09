@@ -238,23 +238,7 @@ class Engine:
         )
 
     def _commit(self, state: WorldState, pending: list[dict[str, Any]]) -> list[Any]:
-        envelopes = self.store.append(state, pending)
-        decision_seq: dict[str, int] = {}
-        for item, envelope in zip(pending, envelopes, strict=False):
-            if item["type"] == "DecisionRecorded":
-                decision_seq[item["payload"]["decision_id"]] = envelope.seq
-        if decision_seq:
-            for decision in state.decisions:
-                if decision.decision_id in decision_seq:
-                    decision.seq = decision_seq[decision.decision_id]
-                    self.store.record_decision(
-                        state.run_id,
-                        decision.seq,
-                        decision.sim_time_ms,
-                        decision.model_dump(mode="json"),
-                    )
-            self.store.append(state, [])
-        return envelopes
+        return self.store.append(state, pending, decisions=state.decisions)
 
     def start(self, scenario_id: str, command: ScenarioStartCommand) -> ActionResult:
         try:

@@ -1,0 +1,5 @@
+event_count 527 527
+event_signature_equal True
+payload_normalized_equal True
+snapshot_times_equal True
+snapshot_state_equal True first_diff_sim_ms []
