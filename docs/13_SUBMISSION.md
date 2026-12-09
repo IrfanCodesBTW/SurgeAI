@@ -52,7 +52,7 @@ Never put credentials in Vite variables or commit `.env`. Offline simulation and
 - [Phase reports](reports)
 - [Provider override](14_PROVIDER_OVERRIDE.md)
 - Repository: `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`
-- Release candidate commit: `a18692f`
+- Release candidate commit: `908703e`
 - GitHub Actions: clean-checkout CI passed in 43 seconds
 
 ## Limitations and open gates

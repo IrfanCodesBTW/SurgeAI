@@ -3,7 +3,7 @@
 ## Delivered
 
 - Pushed `main` and `phase1/scaffolding-data` to `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`.
-- Release candidate commit: `a18692f`.
+- Release candidate commit: `908703e`.
 - Clean GitHub Actions checkout completed `make setup` and `make check` successfully in 43 seconds.
 - CI also validated the committed S2 recording hash and event count.
 - Local `make check`: Ruff, mypy, 41 backend tests, 64 frontend tests, production build, uv lock check, and data validation.
