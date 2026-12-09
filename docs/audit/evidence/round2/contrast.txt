@@ -1,0 +1,10 @@
+PASS 17.39:1  ink on card
+PASS 15.72:1  text on card
+PASS  6.01:1  muted on card
+PASS  5.03:1  muted-2 on card
+PASS  5.75:1  orange-ink on card
+PASS  5.93:1  amber on card
+PASS  5.37:1  green on card
+PASS  6.57:1  red on card
+PASS  6.70:1  blue on card
+PASS 17.39:1  white on navy

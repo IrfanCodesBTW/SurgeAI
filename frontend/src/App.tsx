@@ -234,7 +234,11 @@ export default function App() {
           />
         </Suspense>
 
-        <div className="rail-right" aria-label="Entity, decisions and approvals">
+        <div
+          className="rail-right"
+          role="region"
+          aria-label="Entity, decisions and approvals"
+        >
           <DecisionFeed
             state={state}
             decisions={state.decisions}
@@ -270,7 +274,7 @@ export default function App() {
 
         <Scorecard state={state} />
 
-        <div className="rail-left" aria-label="Fleet summary">
+        <div className="rail-left" role="region" aria-label="Fleet summary">
           <ReliefNow state={state} onReviewApprovals={reviewApprovals} />
         </div>
       </main>
