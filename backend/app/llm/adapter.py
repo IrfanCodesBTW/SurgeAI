@@ -222,6 +222,7 @@ class Narrator:
         from google.adk.runners import InMemoryRunner
         from google.genai import types
 
+        config: types.GenerateContentConfig | None = None
         if mode == "live_deepseek":
             key = self.settings.command_code_api_key
             assert key is not None
@@ -243,6 +244,12 @@ class Narrator:
             os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "false"
             os.environ["GOOGLE_GENAI_USE_ENTERPRISE"] = "false"
             model = Gemini(model=model_id)
+            config = types.GenerateContentConfig(
+                temperature=0,
+                max_output_tokens=400,
+                response_mime_type="application/json",
+                response_schema=Advice,
+            )
 
         agent = LlmAgent(
             name=f"{role.lower()}_advisor",
@@ -251,6 +258,7 @@ class Narrator:
                 "You explain a completed emergency-logistics decision. Use only the supplied facts. "
                 "Return strict JSON with a summary key. Never claim authority over the decision."
             ),
+            generate_content_config=config,
         )
         async with InMemoryRunner(agent=agent) as runner:
             session = await runner.session_service.create_session(

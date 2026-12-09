@@ -7,14 +7,14 @@ from app.main import create_app
 
 
 def _client(tmp_path: Path, **overrides: object) -> TestClient:
-    settings = Settings(
-        database_path=tmp_path / "ready.sqlite",
-        groq_api_key=None,
-        command_code_api_key=None,
-        google_api_key=None,
-        bound_graph=False,
-        **overrides,
-    )
+    options: dict[str, object] = {
+        "groq_api_key": None,
+        "command_code_api_key": None,
+        "google_api_key": None,
+        "bound_graph": False,
+    }
+    options.update(overrides)
+    settings = Settings(database_path=tmp_path / "ready.sqlite", **options)
     return TestClient(create_app(settings))
 
 
@@ -43,6 +43,14 @@ def test_production_hides_interactive_docs(tmp_path: Path) -> None:
         assert client.get("/docs").status_code == 404
         assert client.get("/openapi.json").status_code == 404
         assert client.get("/readyz").status_code == 200
+
+
+def test_gemini_judging_mode_is_available_when_configured(tmp_path: Path) -> None:
+    from pydantic import SecretStr
+
+    with _client(tmp_path, google_api_key=SecretStr("test-key")) as client:
+        modes = client.get("/readyz").json()["modes"]
+        assert "live_gemini" in modes
 
 
 def test_cors_origins_come_from_configuration(tmp_path: Path) -> None:
