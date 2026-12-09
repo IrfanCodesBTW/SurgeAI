@@ -3,7 +3,7 @@
 ## Delivered
 
 - Pushed `main` and `phase1/scaffolding-data` to `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`.
-- Release candidate commit: `908703e`.
+- Release candidate: latest commit on `main`.
 - Clean GitHub Actions checkout completed `make setup` and `make check` successfully in 43 seconds.
 - CI also validated the committed S2 recording hash and event count.
 - Local `make check`: Ruff, mypy, 41 backend tests, 64 frontend tests, production build, uv lock check, and data validation.
@@ -15,7 +15,7 @@
 
 ## Open release gates
 
-- Direct Gemini was not exercised because `GOOGLE_API_KEY` is absent. It must not be marked verified.
+- Direct Gemini passed the ADK preflight and a live four-decision S2 trace; configured alias `gemini-2.5-flash` reported `gemini-3.5-flash-lite`. The browser run produced `docs/screenshots/s2-gemini-reroute-1280x720.png` and `s2-gemini-verification.json` with no console errors.
 - Replay is deterministic and validated, but not an immutable byte-for-byte event playback implementation.
 - A venue network-disabled interactive run and 20× pacing measurement are not yet recorded.
 - The three-minute and ninety-second live/offline rehearsals have not both been completed.

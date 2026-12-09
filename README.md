@@ -43,7 +43,7 @@ Copy `.env.example` to `.env` and set `GROQ_API_KEY` and `COMMAND_CODE_API_KEY`;
 make preflight
 ```
 
-The preflight checks Groq, Command Code DeepSeek through ADK, and direct Gemini separately, validates the structured response, and reports only safe metadata. The live gate is only passed by an actual authenticated call. Gemini remains unavailable until a Google credential is supplied.
+The preflight checks Groq, Command Code DeepSeek through ADK, and direct Gemini separately, validates the structured response, and reports only safe metadata. All three paths passed on this machine; Gemini reported `gemini-3.5-flash-lite` for the configured alias.
 
 ## Modes
 

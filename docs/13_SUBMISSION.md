@@ -48,15 +48,17 @@ Never put credentials in Vite variables or commit `.env`. Offline simulation and
 
 - [1280×720 empty dashboard](screenshots/dashboard-1280x720-empty.png)
 - [Live Groq S2 reroute](screenshots/s2-groq-reroute-1280x720.png)
-- [Machine-readable S2 verification](screenshots/s2-groq-verification.json)
+- [Live Gemini S2 reroute](screenshots/s2-gemini-reroute-1280x720.png)
+- [Groq verification](screenshots/s2-groq-verification.json)
+- [Gemini verification](screenshots/s2-gemini-verification.json)
 - [Phase reports](reports)
 - [Provider override](14_PROVIDER_OVERRIDE.md)
 - Repository: `https://github.com/IrfanCodesBTW/Relief-Swarm-.git`
-- Release candidate commit: `908703e`
+- Release candidate: latest commit on `main`
 - GitHub Actions: clean-checkout CI passed in 43 seconds
 
 ## Limitations and open gates
 
 Camp demand, suppliers, fleet, hazards, and dispatch are simulated. Actual road topology and forecast data aid the demonstration. The system does not ingest real incident feeds, dispatch real vehicles, process payments, or authenticate multiple organizations.
 
-Direct Gemini remains unverified without a Google credential. Replay is a validated deterministic rerun rather than byte-for-byte event playback. Venue network-off rehearsal, 20× pacing measurement, and both final demo lengths remain release tasks.
+Direct Gemini passed both the schema-valid preflight and a four-decision S2 trace. Replay is a validated deterministic rerun rather than byte-for-byte event playback. Venue network-off rehearsal, 20× pacing measurement, and both final demo lengths remain release tasks.

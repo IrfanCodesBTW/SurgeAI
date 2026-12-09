@@ -52,12 +52,12 @@ The API and deterministic scenario tests include the first implementation of the
 The user later supplied Groq and Command Code credentials and changed the primary provider to Groq. The live dependency install was retried successfully after the earlier timeout.
 
 ```text
-Groq openai/gpt-oss-20b       PASS, schema valid, reported model exact, 453 ms
-Command Code DeepSeek V4.1    PASS, schema valid through ADK, 4,708 ms
-Direct Gemini                 BLOCKED, GOOGLE_API_KEY is empty
+Groq qwen/qwen3.8-27b         PASS, schema valid, reported model exact, 778 ms
+Command Code DeepSeek V4.1    PASS, schema valid through ADK, 5,799 ms
+Direct Gemini                 PASS, schema valid, configured gemini-2.5-flash, reported gemini-3.5-flash-lite, 3,431 ms
 ```
 
-A real S2 run with `live_groq` produced four schema-valid live decisions with zero deterministic fallbacks. One earlier run correctly demonstrated Command Code DeepSeek as the automatic secondary when Groq hit its daily token ceiling. No Gemini result is claimed. The Gemini path must use the direct Google API, not Vertex/ADC. Recorded evidence is in [the provider override](../14_PROVIDER_OVERRIDE.md).
+A real S2 run with `live_groq` produced four schema-valid live decisions with zero deterministic fallbacks. One earlier run correctly demonstrated Command Code DeepSeek as the automatic secondary when Groq hit its daily token ceiling. A separate `live_gemini` S2 run produced four schema-valid Gemini decisions with zero fallbacks. The Gemini path uses the direct Google API, not Vertex/ADC. Recorded evidence is in [the provider override](../14_PROVIDER_OVERRIDE.md).
 
 ## Exit decision
 

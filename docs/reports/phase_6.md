@@ -43,9 +43,11 @@ Screenshots and machine-readable evidence:
 - `docs/screenshots/dashboard-1280x720-empty.png`
 - `docs/screenshots/s2-groq-reroute-1280x720.png`
 - `docs/screenshots/s2-groq-verification.json`
+- `docs/screenshots/s2-gemini-reroute-1280x720.png`
+- `docs/screenshots/s2-gemini-verification.json`
 
 ## Known gaps
 
 - Replay validates the committed transcript but executes the same deterministic scenario to reproduce its stream; it is safe and read-only, but it is not yet a byte-for-byte event replayer. This limitation must remain visible in the submission until replaced.
 - The browser logs one unrelated 404 for an automatic endpoint probe; the missing favicon was added locally after the run.
-- Gemini remains unavailable without a Google credential.
+- Gemini was verified in a separate 1280×720 browser run with four provider-attributed decisions, zero fallbacks, and no console errors.

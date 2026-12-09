@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     command_code_base_url: str = COMMAND_CODE_BASE_URL
     command_code_model: str = COMMAND_CODE_MODEL
     google_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-2.5-flash"
     reliefswarm_mode: RunMode = "offline_sim"
     approval_threshold_paise: Annotated[int, Field(ge=0)] = 5_000_000
     replan_debounce_sim_ms: Annotated[int, Field(ge=0)] = 1_000
