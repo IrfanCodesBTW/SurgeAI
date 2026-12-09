@@ -1,0 +1,82 @@
+{
+  "emptyDims": {
+    "innerWidth": 1280,
+    "innerHeight": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720
+  },
+  "dims": {
+    "innerWidth": 1280,
+    "innerHeight": 720,
+    "scrollWidth": 1280,
+    "scrollHeight": 720
+  },
+  "mode": "live_groq",
+  "sim_time_ms": 20906,
+  "hazard_count": 1,
+  "blocked_count": 4,
+  "routes": [
+    {
+      "status": "invalidated",
+      "edges": 36,
+      "eta_ms": 100804
+    },
+    {
+      "status": "active",
+      "edges": 68,
+      "eta_ms": 209936
+    }
+  ],
+  "comparison": {
+    "capture_sim_time_ms": 20906,
+    "deadline_sim_time_ms": 55906,
+    "before": {
+      "projected_fulfilment_pct": 0,
+      "projected_weighted_fulfilment_pct": 0,
+      "avg_eta_ms": null,
+      "max_eta_ms": null,
+      "objective": null,
+      "infeasible_order_count": 1
+    },
+    "after": {
+      "projected_fulfilment_pct": 100,
+      "projected_weighted_fulfilment_pct": 100,
+      "avg_eta_ms": 209936,
+      "max_eta_ms": 209936,
+      "objective": 0.020994,
+      "infeasible_order_count": 0
+    },
+    "fulfilment_delta_pp": 100
+  },
+  "live_decisions": [
+    {
+      "agent": "Hazard",
+      "provider": "groq",
+      "model_id": "qwen/qwen3.8-27b",
+      "rationale": "Operator-reported road blockage confirmed on four edges, with severity marked as blocked and simulated status true."
+    },
+    {
+      "agent": "Route",
+      "provider": "groq",
+      "model_id": "qwen/qwen3.8-27b",
+      "rationale": "The route was committed to detour ID 09d74a8f-98eb-5155-b95a-ccc2b26ddee1, replacing blocked edges with a new path of 68 edges and an estimated travel time of 209,936 milliseconds."
+    },
+    {
+      "agent": "Dispatcher",
+      "provider": "groq",
+      "model_id": "qwen/qwen3.8-27b",
+      "rationale": "The dispatcher revised plan 1dddc574-3ecd-58f3-924d-2bb0553aa07c for order d716f9dd-0a32-5d3b-86d6-09719e7b5813 to revision 2, maintaining the dispatched state with no unmet items."
+    },
+    {
+      "agent": "Fleet",
+      "provider": "groq",
+      "model_id": "qwen/qwen3.8-27b",
+      "rationale": "Fleet V01 resumes route 09d74a8f-98eb-5155-b95a-ccc2b26ddee1 at node 11563364101 carrying 100 units of drinking water."
+    }
+  ],
+  "fallbacks": 0,
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "heroText": "Decision feed\n\n10 recorded decisions\n\nRule 6\nGroq 4\nROUTE\n00:00\nRULE\nvalidate_route\n\nETA 100804 ms\n\nWhy?\nSUPPLIER\n00:00\nRULE\nrank_supplier\n\nQuoted 100000 paise\n\nWhy?\nFLEET\n00:00\nRULE\nprepare_vehicle\n\nCargo loaded; route active\n\nWhy?\nDISPATCHER\n00:00\nRULE\ncreate_plan\n\ndispatched at 100000 paise\n\nWhy?\nHAZARD\n00:00\nRULE\nload_weather\n\nWeather context loaded\n\nWhy?\nROUTE\n00:20\nGROQ\ncommit_detour\n\nETA 209936 ms\n\nWhy?\nDISPATCHER\n00:20\nGROQ\nrevise_plan\n\nPlan revision committed\n\nWhy?\nFLEET\n00:20\nRULE\npause_at_junction\n\nSimulation paused at milestone\n\nWhy?\nHAZARD\n00:20\nGROQ\nblock_road\n\nRoad blocked and hazard published\n\nWhy?\nFLEET\n00:20\nGROQ\nresume_route\n\nVehicle may resume on the replacement\n\nWhy?\nApprovals\n\nManual gate above ₹50,000\n\n0 pending\nNo approvals pending\n\nHigh-value orders wait here before dispatch.\n\nAdd medical demand\n\nAdds 60 medical kits to C02 for the approval extension. Expected quote ₹60,000.\n\nAdd medical demand\nAll orders (1)\nSources & provenance\n\nForecast, provider readiness and counters\n\nWEATHER\nCached forecast sample\nOBSERVED\n9 Dec 2026, 11:51 am · 1 h ago\nRAIN\n0 mm · 0% chance\nWIND\n5.8 kph\n\nHazards: 1 simulated of 1. Demonstrated road closures are scenario or operator events, not weather observations.\n\nLive Groq\nConfigured\nLive DeepSeek\nConfigured\nLive Gemini\nNot configured\nRun counters & AI calls\n\nAttribution: Road topology © OpenStreetMap contributors · hyderabad-musi-v1\n\nSuppliers, vehicles and camps are simulated entities. Weather samples and road topology are attributed inputs. This is a college demonstration, not a live emergency service.\n\nScorecard\nSame-snapshot comparison · 00:20 → 00:55\nPROJECTED DEMAND COVERED\n0%\n→\n100%\n+100 pp projected\nPrevious plan → committed plan, same hazard and demand snapshot\nPRIORITY-WEIGHTED COVERAGE\n0%\n→\n100%\nP1 ×3 · P2 ×2 · P3 ×1, averaged by item\nUNMET DEMAND\n100 L\nActual delivered: 0 L\nREMAINING ETA\n3 m 30 s\nBefore Infeasible · max 3 m 30 s · 0 held\nHAZARD REROUTES\n1\n1 replan · 0 held\nREPLAN LATENCY\n0 ms\nlast sim · max 0 ms · wall and sim kept separate\n\nDisclosure: weather and road topology are attributed inputs. Suppliers, vehicles, camps and demonstrated hazards are simulated. ReliefSwarm is a college demonstration, not a live emergency service.\n\nRoad data © OpenStreetMap contributors · Local vector layer, no remote tiles\n\nPlan revised to revision 2"
+}
