@@ -2,7 +2,7 @@
 
 ## Scope and sources
 
-Surge AI is a college flood logistics demo. The current brief records later decisions that supersede the preserved [master prompt](MASTER_PROMPT.md). Use [the provider override](docs/14_PROVIDER_OVERRIDE.md), [the PRD](docs/01_PRD.md), [data contracts](docs/04_DATA_CONTRACTS.md), and [API spec](docs/05_API_SPEC.md) for implementation. Use [the research note](Surge%20AI%20Research%20and%20API%20Requirements.md) and evidence in each spec to challenge a proposal. Resolve conflicts in the owning spec and update its consumers.
+Surge AI is a college flood logistics demo. The current brief records later decisions that supersede the preserved [master prompt](docs/planning/MASTER_PROMPT.md). Use [the provider override](docs/14_PROVIDER_OVERRIDE.md), [the PRD](docs/01_PRD.md), [data contracts](docs/04_DATA_CONTRACTS.md), and [API spec](docs/05_API_SPEC.md) for implementation. Use [the research note](docs/planning/Surge%20AI%20Research%20and%20API%20Requirements.md) and evidence in each spec to challenge a proposal. Resolve conflicts in the owning spec and update its consumers.
 
 - Phase 0 and 0.5 create specs, schemas, and skeletons. Wait for the user to say `GO` at the audit checkpoint before Phase 1 or application code.
 - After `GO`, work in phase order and use the documented defaults for routine gaps. Each phase ends with its checks, real output in `docs/reports/phase_N.md`, and a local commit named `phase N: <summary>`.

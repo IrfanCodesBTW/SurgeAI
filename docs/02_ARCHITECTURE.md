@@ -98,6 +98,6 @@ An old route without a valid detour remains held. An already loaded truck keeps 
 
 ## Source review and implementation checks
 
-Google ADK's [LiteLLM integration](https://adk.dev/agents/models/litellm/) is the planned adapter for the third-party endpoint. A successful call to each live model must be demonstrated after `GO` before the model path is treated as verified. See the [API requirements](../Surge%20AI%20Research%20and%20API%20Requirements.md) for the API endpoints and OSM offline constraints.
+Google ADK's [LiteLLM integration](https://adk.dev/agents/models/litellm/) is the planned adapter for the third-party endpoint. A successful call to each live model must be demonstrated after `GO` before the model path is treated as verified. See the [API requirements](planning/Surge%20AI%20Research%20and%20API%20Requirements.md) for the API endpoints and OSM offline constraints.
 
-`backend/app` separates API, DB, bus, domain tools, simulation, agents, LLM adapter and runtime. `frontend/src` separates views, hooks, utilities and styles. `data` contains versioned graph, weather, seed and replay inputs. The [data contracts](04_DATA_CONTRACTS.md) define state and journal records. The [test plan](08_TEST_PLAN.md) checks routing invariants, duplicate processing, provider fallback and offline operation.
+`backend/app` separates API, DB, domain tools, simulation, agents, LLM adapter and runtime. `frontend/src` separates views, hooks, utilities and styles. `data` contains versioned graph, weather, seed and replay inputs. The [data contracts](04_DATA_CONTRACTS.md) define state and journal records. The [test plan](08_TEST_PLAN.md) checks routing invariants, duplicate processing, provider fallback and offline operation.

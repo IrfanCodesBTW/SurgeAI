@@ -1,6 +1,6 @@
 # Phase 0.5 consistency checkpoint
 
-The Phase 0 specs cover the complete build from provider preflight through the course submission. The preserved [master prompt](../MASTER_PROMPT.md) is source material. The accepted [brief](../Surge%20AI%20Build%20Brief.md) records the later provider decisions. The current execution baseline is the set of documents indexed below.
+The Phase 0 specs cover the complete build from provider preflight through the course submission. The preserved [master prompt](planning/MASTER_PROMPT.md) is source material. The accepted [brief](planning/Surge%20AI%20Build%20Brief.md) records the later provider decisions. The current execution baseline is the set of documents indexed below.
 
 ## Findings and resolutions
 

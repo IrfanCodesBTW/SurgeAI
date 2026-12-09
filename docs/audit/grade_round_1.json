@@ -1,0 +1,38 @@
+{
+  "round": 1,
+  "assumption": "overall = unweighted mean of 7 parameters",
+  "scores": {
+    "code_quality": 73,
+    "security": 74,
+    "efficiency": 56,
+    "testing": 74,
+    "accessibility": 78,
+    "alignment": 67,
+    "google_services": 36
+  },
+  "overall": 65,
+  "unverified_items": [
+    "live Groq, Command Code and Gemini calls were not executed; only stored verification JSON was inspected",
+    "colour contrast was not measured because jsdom cannot compute layout",
+    "map arrow-key panning and screen-reader flow were not exercised",
+    "frontend coverage was not measured",
+    "the Docker image build and smoke test were not run in this audit",
+    "the three-minute demo timing was not rehearsed",
+    "GitHub main did not contain the audited uncommitted rename and redesign"
+  ],
+  "regressions_vs_previous": [],
+  "top_fixes": [
+    {"rank": 1, "title": "Commit and push rename + redesign", "parameters": ["code_quality"], "expected_gain": 3, "effort_hours": 0.5},
+    {"rank": 2, "title": "Architecture truth pass", "parameters": ["alignment", "code_quality"], "expected_gain": 3, "effort_hours": 0.5},
+    {"rank": 3, "title": "Gemini judging profile", "parameters": ["google_services"], "expected_gain": 10, "effort_hours": 2},
+    {"rank": 4, "title": "Remove axe and split bundle", "parameters": ["efficiency"], "expected_gain": 6, "effort_hours": 2},
+    {"rank": 5, "title": "Headers, rate limit, length caps, non-root", "parameters": ["security"], "expected_gain": 7, "effort_hours": 3},
+    {"rank": 6, "title": "Add LICENSE and README signals", "parameters": ["code_quality"], "expected_gain": 2, "effort_hours": 1},
+    {"rank": 7, "title": "Dependency audit and SHA pinning", "parameters": ["security"], "expected_gain": 2, "effort_hours": 1},
+    {"rank": 8, "title": "Weather affects route risk and replans", "parameters": ["alignment"], "expected_gain": 6, "effort_hours": 4},
+    {"rank": 9, "title": "Playwright hero flow plus axe CI", "parameters": ["testing", "accessibility"], "expected_gain": 9, "effort_hours": 6},
+    {"rank": 10, "title": "Coverage gate and provider tests", "parameters": ["testing"], "expected_gain": 4, "effort_hours": 3},
+    {"rank": 11, "title": "Reduce graph and replay bloat", "parameters": ["efficiency"], "expected_gain": 3, "effort_hours": 3},
+    {"rank": 12, "title": "Role-specific ADK agents with tools", "parameters": ["alignment"], "expected_gain": 5, "effort_hours": 6}
+  ]
+}

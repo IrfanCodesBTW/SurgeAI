@@ -60,5 +60,5 @@ Run the lead mode requested by the judges. Keep the second live configuration av
 ## Evidence and checks
 
 - The build brief requires live DeepSeek and live Gemini. A badge alone does not pass rehearsal. The selected model must actually return a validated result in its run.
-- Use a simulated closure because forecast data cannot identify the exact blocked edge. Assert that the old and new scorecard use equal inputs from the same post-closure snapshot. [Research findings](../Surge%20AI%20Research%20and%20API%20Requirements.md)
+- Use a simulated closure because forecast data cannot identify the exact blocked edge. Assert that the old and new scorecard use equal inputs from the same post-closure snapshot. [Research findings](planning/Surge%20AI%20Research%20and%20API%20Requirements.md)
 - Rehearse timing and placements using [dashboard behavior](07_UI_SPEC.md), the graph binding in [scenarios](06_SCENARIOS.md), and the [test plan](08_TEST_PLAN.md).

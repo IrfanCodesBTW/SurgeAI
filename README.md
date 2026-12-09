@@ -1,8 +1,34 @@
 # Surge AI
 
+[![CI](https://github.com/IrfanCodesBTW/SurgeAI/actions/workflows/ci.yml/badge.svg)](https://github.com/IrfanCodesBTW/SurgeAI/actions/workflows/ci.yml)
+[![Security](https://github.com/IrfanCodesBTW/SurgeAI/actions/workflows/security.yml/badge.svg)](https://github.com/IrfanCodesBTW/SurgeAI/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F1A2E.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-1D4ED8.svg)](backend/pyproject.toml)
+[![Node 22.12+](https://img.shields.io/badge/node-22.12%2B-137A4B.svg)](frontend/package.json)
+
 Surge AI is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. A deterministic engine owns routing, inventory, capacity, approvals and delivery state, and excludes exact blocked directed road edges from every route. Five role narrators (Hazard, Fleet, Supplier, Route, Dispatcher) explain decisions that are already validated, through a bounded, schema-checked model layer that cannot change state. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
 
 Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fleets, and demonstrated hazards are simulated. Injected closures are scenario events, not observed road conditions.
+
+![Surge AI operations dashboard at the S2 bridge closure](docs/assets/surge-ai-s2-1280x720.png)
+
+## Try it in 2 minutes (offline, no keys)
+
+```sh
+make setup
+make dev
+```
+
+Open http://127.0.0.1:5173, keep **S2 — Flood the bridge**, choose **Offline simulation** or **Recorded replay**, press **Start**, then **Play**. Flood the bridge from the road picker (or press **Flood this road** after selecting it) and watch the deterministic detour, decisions and approvals. Offline simulation and replay need no provider key.
+
+## Deploy in 15 minutes
+
+```sh
+make deploy     # build the image, start the same-origin service, open :8000
+make smoke      # readiness, S2 reroute, SSE, provider-free replay
+```
+
+The container runs as a non-root user, honours `PORT`, and is ready for Cloud Run. See [deployment](docs/DEPLOYMENT.md) for the full Cloud Run path, SQLite/SSE caveats and rollback.
 
 ## What is implemented
 
@@ -13,6 +39,10 @@ Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fle
 - Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation. Groq Qwen 3.8 27B is the primary live provider; Command Code DeepSeek V4.1 Flash is the automatic secondary; direct Gemini remains the separate judging path. Failed/invalid model output is labeled fallback and cannot change a validated decision.
 - React, TypeScript, Tailwind, and Leaflet dashboard with a local vector map, keyed road picker, flood control, decision feed, approval panel, scorecard, provenance, replay policy, and reconnect recovery.
 - JSONL recording for the bound S2 and a replay mode that validates the recording, makes no provider calls, and blocks state-changing controls.
+
+## Project documents
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Deployment](docs/DEPLOYMENT.md) · [Operations](docs/OPERATIONS.md)
 
 ## Requirements
 
@@ -83,6 +113,14 @@ make record
 
 `make check` runs the uv lock check, Ruff, mypy, backend tests, frontend type check/tests, production build, and offline data validation. Current backend tests cover S1–S5, the bound S2 detour, approvals, idempotency, SSE, routing, fallback provenance, and data integrity. Frontend tests cover reducers, SSE, permissions, formatting, roads, badges, API contract, and approval behavior.
 
+## Quality and evidence
+
+- [Round 1 audit](docs/audit/GRADE_round_1.md) records the independent seven-parameter review and the fixes it motivated.
+- [Browser accessibility audit](docs/reports/ui-axe.json): axe-core 4.11.0, WCAG 2.0/2.1 A/AA, zero violations on the production build at 1280×720.
+- [Phase reports](docs/reports) contain the command output and screenshots for each build phase.
+- `make check` runs lock verification, Ruff, mypy, 43 backend tests, 64 frontend tests, the production build, and offline data validation.
+- `scripts/check_claims.sh` fails if documentation reintroduces agent or bus claims the code does not implement.
+
 ## Documents
 
 - [Build plan](docs/10_BUILD_PLAN.md)
@@ -93,7 +131,7 @@ make record
 - [Verification plan](docs/08_TEST_PLAN.md)
 - [Phase reports](docs/reports)
 - [Git workflow](docs/GIT_WORKFLOW.md)
-- [API research and requirements](Surge%20AI%20Research%20and%20API%20Requirements.md)
+- [API research and requirements](docs/planning/Surge%20AI%20Research%20and%20API%20Requirements.md)
 
 ## Limits
 
