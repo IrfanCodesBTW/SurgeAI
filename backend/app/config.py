@@ -1,0 +1,34 @@
+"""Backend settings shared by local development and provider checks."""
+
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+COMMAND_CODE_BASE_URL = "https://api.commandcode.ai/provider/v1"
+COMMAND_CODE_MODEL = "deepseek/deepseek-v4.1-flash"
+
+RunMode = Literal["live_deepseek", "live_gemini", "offline_sim", "replay"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+
+    command_code_api_key: SecretStr | None = None
+    command_code_base_url: str = COMMAND_CODE_BASE_URL
+    command_code_model: str = COMMAND_CODE_MODEL
+    google_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-flash-latest"
+    reliefswarm_mode: RunMode = "offline_sim"
+    approval_threshold_paise: Annotated[int, Field(ge=0)] = 5_000_000
+    replan_debounce_sim_ms: Annotated[int, Field(ge=0)] = 1_000
+    replan_min_gain: Annotated[float, Field(ge=0, le=1)] = 0.05
+    replay: bool = False
+    database_path: Path = PROJECT_ROOT / "data" / "reliefswarm.sqlite"

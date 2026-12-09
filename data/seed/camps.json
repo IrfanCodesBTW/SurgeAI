@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "graph_id": "hyderabad-musi-v1",
+  "items": [
+    {
+      "camp_id": "C01",
+      "name": "Demo relief camp 1",
+      "node_id": 4254130609,
+      "population": 120,
+      "priority": 1,
+      "demand": {
+        "drinking_water": 100
+      },
+      "delivered": {},
+      "simulated": true
+    },
+    {
+      "camp_id": "C02",
+      "name": "Demo relief camp 2",
+      "node_id": 306599556,
+      "population": 100,
+      "priority": 3,
+      "demand": {},
+      "delivered": {},
+      "simulated": true
+    },
+    {
+      "camp_id": "C03",
+      "name": "Demo relief camp 3",
+      "node_id": 2852574394,
+      "population": 60,
+      "priority": 2,
+      "demand": {},
+      "delivered": {},
+      "simulated": true
+    },
+    {
+      "camp_id": "C04",
+      "name": "Demo relief camp 4",
+      "node_id": 11568664546,
+      "population": 40,
+      "priority": 2,
+      "demand": {},
+      "delivered": {},
+      "simulated": true
+    },
+    {
+      "camp_id": "C05",
+      "name": "Demo relief camp 5",
+      "node_id": 11481854503,
+      "population": 20,
+      "priority": 3,
+      "demand": {},
+      "delivered": {},
+      "simulated": true
+    }
+  ]
+}

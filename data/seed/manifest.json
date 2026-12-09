@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "graph_id": "hyderabad-musi-v1",
+  "scenario_id": "S2",
+  "input_sha256": {
+    "graph/manifest.json": "b7aa4bab91677d799cc514eb6c23478dc4920e580dbc4b74baba965c9739e678",
+    "weather/musi_hourly.json": "08f7df6c632bf89ae7619bd9a24b1a6ee0f122f4c46e3b8f3f3cef63ee2c5e47",
+    "seed/suppliers.json": "ba539c3a9a58042319d9dfe250b00133af3332896c0b1d20c40424e0c4b7683b",
+    "seed/camps.json": "c5045c3884381f91fefa349d9e365c3865511d0cc724140caf29ed12288180e4",
+    "seed/vehicles.json": "b778fcf995f4cc48f00dd29cd61419be85c6d4957677ca6c277d374637f54fb9"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "graph_id": "hyderabad-musi-v1",
+  "items": [
+    {
+      "supplier_id": "S01",
+      "name": "Demo supply point 1",
+      "node_id": 2854765718,
+      "stock": {
+        "drinking_water": 100,
+        "food_kits": 10,
+        "medical_kits": 0,
+        "blankets": 6
+      },
+      "reserved": {},
+      "unit_price_paise": {
+        "drinking_water": 1000,
+        "food_kits": 12000,
+        "medical_kits": 100000,
+        "blankets": 23000
+      },
+      "simulated": true
+    },
+    {
+      "supplier_id": "S02",
+      "name": "Demo supply point 2",
+      "node_id": 2852277993,
+      "stock": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 60,
+        "blankets": 8
+      },
+      "reserved": {},
+      "unit_price_paise": {
+        "drinking_water": 1000,
+        "food_kits": 12000,
+        "medical_kits": 100000,
+        "blankets": 23000
+      },
+      "simulated": true
+    },
+    {
+      "supplier_id": "S03",
+      "name": "Demo supply point 3",
+      "node_id": 2854813662,
+      "stock": {
+        "drinking_water": 0,
+        "food_kits": 15,
+        "medical_kits": 0,
+        "blankets": 10
+      },
+      "reserved": {},
+      "unit_price_paise": {
+        "drinking_water": 1000,
+        "food_kits": 12000,
+        "medical_kits": 100000,
+        "blankets": 23000
+      },
+      "simulated": true
+    },
+    {
+      "supplier_id": "S04",
+      "name": "Demo supply point 4",
+      "node_id": 1277837913,
+      "stock": {
+        "drinking_water": 0,
+        "food_kits": 0,
+        "medical_kits": 0,
+        "blankets": 5
+      },
+      "reserved": {},
+      "unit_price_paise": {
+        "drinking_water": 1000,
+        "food_kits": 12000,
+        "medical_kits": 100000,
+        "blankets": 23000
+      },
+      "simulated": true
+    }
+  ]
+}

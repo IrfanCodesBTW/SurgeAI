@@ -1,0 +1,60 @@
+# Phase 1 verification
+
+The checkpoint establishes the pinned local toolchain, attributed offline inputs, seed data, and a runnable scaffold. Phase 1 data and software checks pass. The required live provider gate is **open**, not passed: both credential values are empty on this machine and the optional ADK download timed out.
+
+## Environment
+
+| Component | Observed |
+| --- | --- |
+| Python | 3.12.16 |
+| uv | 0.13.7 |
+| Node | v26.13.0 |
+| npm | 11.20.0 |
+| FastAPI | 0.166.0 |
+| Pydantic | 2.14.4 |
+| NetworkX | 3.7 |
+| React / Vite / TypeScript | 19.3.1 / 8.4.2 / 5.9.3 |
+
+The Python and frontend dependencies are pinned by `backend/uv.lock` and `frontend/package-lock.json`. The ignored `.env` file exists; `.env.example` documents credential names with blank values.
+
+## Offline data
+
+| Input | Observed evidence |
+| --- | --- |
+| Graph | `hyderabad-musi-v1`, 25,847 nodes, 47,401 keyed directed edges, GraphML SHA-256 recorded in the manifest |
+| Geometry | 47,401 local GeoJSON edge features whose `[u,v,key]` properties match the graph |
+| Graph load | 564 ms, 549 ms, and 548 ms across three cold validator runs; all below the 3,000 ms gate |
+| S2 binding | Four directed bridge closure edges; baseline 79,898 ms; detour 209,936 ms; detour excludes every closure edge |
+| Seeds | 4 suppliers, 5 camps, 6 vehicles; all nodes resolve in the graph and IDs are unique |
+| Weather | 24 cached hourly Open-Meteo samples with raw-response hash and CC BY 4.0 attribution |
+| Hashes | Every input listed in the seed/graph manifests matched |
+
+The graph caveat is retained: directions come from mapped roads, profile speeds are assumptions, and turn, clearance, flood, and traffic conditions are not verified.
+
+## Checks run
+
+```text
+ruff check --no-cache app tests        PASS
+mypy                                   PASS (34 source files)
+pytest                                 27 passed
+frontend Vitest                        1 passed
+frontend TypeScript and Vite build     PASS
+make data-check                        PASS
+three cold graph loads                 564 / 549 / 548 ms
+```
+
+The API and deterministic scenario tests include the first implementation of the domain engine. They are retained as integration evidence; their own phase report follows later.
+
+## Live provider gate
+
+```text
+COMMAND_CODE_API_KEY: empty in .env; not set in environment
+GOOGLE_API_KEY: empty in .env; not set in environment
+google-adk: not installed after the optional dependency download timed out
+```
+
+`make preflight` therefore cannot produce the two required schema-validated responses. No live result is claimed. The CLI/provenance path remains a release dependency. The Gemini code path must use the direct Google API, not Vertex/ADC.
+
+## Exit decision
+
+Phase 1 scaffold, data, and local checks pass. Live provider verification remains blocked on credentials and a completed optional dependency install. Work may continue on deterministic and offline behavior without treating either live mode as verified.

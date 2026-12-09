@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "graph_id": "hyderabad-musi-v1",
+  "items": [
+    {
+      "vehicle_id": "V01",
+      "name": "Demo truck 1",
+      "depot_node_id": 2854765718,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 0,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    },
+    {
+      "vehicle_id": "V02",
+      "name": "Demo truck 2",
+      "depot_node_id": 2852277993,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 60,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    },
+    {
+      "vehicle_id": "V03",
+      "name": "Demo truck 3",
+      "depot_node_id": 2854813662,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 0,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    },
+    {
+      "vehicle_id": "V04",
+      "name": "Demo truck 4",
+      "depot_node_id": 1277837913,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 0,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    },
+    {
+      "vehicle_id": "V05",
+      "name": "Demo truck 5",
+      "depot_node_id": 11563364101,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 0,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    },
+    {
+      "vehicle_id": "V06",
+      "name": "Demo truck 6",
+      "depot_node_id": 4254130609,
+      "speed_kph": 35,
+      "capacity": {
+        "drinking_water": 100,
+        "food_kits": 20,
+        "medical_kits": 0,
+        "blankets": 20
+      },
+      "cargo": {},
+      "status": "available",
+      "simulated": true
+    }
+  ]
+}

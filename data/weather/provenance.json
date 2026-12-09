@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "provider": "Open-Meteo",
+  "dataset": "Open-Meteo Forecast API, hourly forecast",
+  "attribution": "Weather data by Open-Meteo",
+  "attribution_url": "https://open-meteo.com/",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "endpoint": "https://api.open-meteo.com/v1/forecast?latitude=17.375&longitude=78.47&hourly=precipitation%2Cprecipitation_probability%2Cwind_speed_10m&timezone=GMT&forecast_hours=24&precipitation_unit=mm&wind_speed_unit=kmh",
+  "retrieved_at": "2026-12-09T06:21:51Z",
+  "requested_position": [
+    78.47,
+    17.375
+  ],
+  "forecast_grid_position": [
+    78.457085,
+    17.398945
+  ],
+  "forecast_window_start": "2026-12-09T06:00:00Z",
+  "forecast_window_end": "2026-12-10T05:00:00Z",
+  "raw_file": "open_meteo_musi_raw.json",
+  "raw_sha256": "7af38e5b9e3b1811582fe806d09ca9ec5bec0ac7ae8df5bdb108028d137f3292",
+  "transformations": "Selected three fields, normalized forecast timestamps to UTC RFC 3339, added UUIDs and capture time, and marked the saved forecast as cached."
+}
