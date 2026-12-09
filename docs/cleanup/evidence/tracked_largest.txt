@@ -1,0 +1,20 @@
+ 80K	backend/app/runtime/engine.py
+ 84K	frontend/package-lock.json
+132K	docs/screenshots/dashboard-1280x720-empty.png
+208K	docs/screenshots/s2-gemini-reroute-1280x720.png
+208K	docs/screenshots/s2-groq-reroute-1280x720.png
+224K	docs/screenshots/deployment-replay-1280x720.png
+244K	backend/uv.lock
+288K	docs/screenshots/ui-empty-1280x720.png
+372K	docs/screenshots/ui-error-1280x720.png
+656K	docs/screenshots/vercel-split-1280x720.png
+660K	docs/screenshots/vercel-render-deployed-1280x720.png
+684K	docs/assets/surge-ai-s2-1280x720.png
+684K	docs/screenshots/ui-live-1280x720.png
+712K	docs/screenshots/ui-replay-1280x720.png
+776K	docs/audit/evidence/round2/axe-empty.json
+812K	docs/audit/evidence/round2/axe-flood.json
+952K	docs/screenshots/ui-live-1440x900.png
+5.1M	data/replay/S2.jsonl
+ 11M	data/graph/roads.geojson
+ 19M	data/graph/hyderabad-musi.graphml

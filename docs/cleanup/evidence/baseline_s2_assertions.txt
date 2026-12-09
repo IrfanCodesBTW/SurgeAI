@@ -1,0 +1,4 @@
+37:    closures = {tuple(edge) for edge in manifest["s2"]["closure_edges"]}
+43:    engine.flood(FloodRoadCommand(run_id=run_id, edge=tuple(sorted(closures)[0])))
+46:    assert set(state.closed_edges) == closures
+50:    assert state.comparison.after.avg_eta_ms == 209_936

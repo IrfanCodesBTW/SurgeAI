@@ -1,0 +1,17 @@
+--- image size ---
+347MB
+--- /app ---
+58M	/app
+1319
+app
+pyproject.toml
+uv.lock
+graph
+replay
+weather
+musi_hourly.json
+--- tests/scripts/docs absent ---
+ls: cannot access '/app/backend/tests': No such file or directory
+ls: cannot access '/app/docs': No such file or directory
+ls: cannot access '/app/scripts': No such file or directory
+ls: cannot access '/app/data/seed': No such file or directory

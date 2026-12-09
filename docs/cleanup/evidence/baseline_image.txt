@@ -1,0 +1,58 @@
+--- image size ---
+348MB
+--- layers ---
+0B CMD ["sh" "-c" "cd backend && uv run --locked --no-sync uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+0B HEALTHCHECK {Test:[CMD-SHELL python3 -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/healthz', timeout=2)"] Interval:15s Timeout:3s StartPeriod:20s StartInterval:0s Retries:3}
+0B EXPOSE [8000/tcp]
+0B USER appuser
+69.6kB RUN /bin/sh -c useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin appuser     && mkdir -p /app/state     && chown -R appuser:appuser /app/state # buildkit
+22.4MB RUN /bin/sh -c cd backend && uv sync --locked --no-dev # buildkit
+647kB COPY /build/frontend/dist ./frontend/dist # buildkit
+37.1MB COPY data/ ./data/ # buildkit
+799kB COPY backend/ ./backend/ # buildkit
+20.5kB COPY README.md ./ # buildkit
+8.19kB WORKDIR /app
+0B ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_NO_CACHE=1 APP_ENV=production PORT=8000 FRONTEND_DIST=/app/frontend/dist DATABASE_PATH=/app/state/surgeai.sqlite BOUND_GRAPH=true
+--- /app contents ---
+340K	/app/backend/.venv/lib/python3.12/site-packages/httpcore
+348K	/app/backend/.venv/lib/python3.12/site-packages/starlette
+356K	/app/backend/app
+360K	/app/backend/.venv/lib/python3.12/site-packages/idna
+368K	/app/backend/.venv/lib/python3.12/site-packages/pydantic_settings
+408K	/app/backend/.venv/lib/python3.12/site-packages/uvicorn
+428K	/app/backend/.venv/lib/python3.12/site-packages/networkx/algorithms/centrality
+428K	/app/backend/.venv/lib/python3.12/site-packages/networkx/drawing/tests
+456K	/app/backend/.venv/lib/python3.12/site-packages/networkx/algorithms/flow
+472K	/app/backend/.venv/lib/python3.12/site-packages/click
+472K	/app/backend/.venv/lib/python3.12/site-packages/networkx/algorithms/isomorphism
+512K	/app/backend/.venv/lib/python3.12/site-packages/pydantic/v1
+548K	/app/backend/.venv/lib/python3.12/site-packages/networkx/readwrite
+560K	/app/backend/.venv/lib/python3.12/site-packages/pydantic/_internal
+604K	/app/backend/.venv/lib/python3.12/site-packages/networkx/classes
+604K	/app/frontend/dist/assets
+620K	/app/frontend/dist
+624K	/app/frontend
+628K	/app/backend/.venv/lib/python3.12/site-packages/anyio
+632K	/app/backend/.venv/lib/python3.12/site-packages/networkx/algorithms/tests
+664K	/app/backend/.venv/lib/python3.12/site-packages/networkx/drawing
+768K	/app/backend/.venv/lib/python3.12/site-packages/networkx/generators
+1.1M	/app/backend/.venv/lib/python3.12/site-packages/fastapi
+2.1M	/app/backend/.venv/lib/python3.12/site-packages/pydantic
+4.4M	/app/backend/.venv/lib/python3.12/site-packages/pydantic_core/_pydantic_core.cpython-312-aarch64-linux-gnu.so
+4.6M	/app/backend/.venv/lib/python3.12/site-packages/pydantic_core
+5.1M	/app/backend/.venv/lib/python3.12/site-packages/networkx/algorithms
+5.1M	/app/data/replay
+5.1M	/app/data/replay/S2.jsonl
+8.3M	/app/backend/.venv/lib/python3.12/site-packages/networkx
+11M	/app/data/graph/roads.geojson
+20M	/app/data/graph/hyderabad-musi.graphml
+22M	/app/backend/.venv
+22M	/app/backend/.venv/lib
+22M	/app/backend/.venv/lib/python3.12
+22M	/app/backend/.venv/lib/python3.12/site-packages
+23M	/app/backend
+31M	/app/data/graph
+36M	/app/data
+59M	/app
+--- file count ---
+1351
