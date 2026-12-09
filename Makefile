@@ -31,10 +31,7 @@ check: clean-check
 	python3 scripts/check_contrast.py
 	$(MAKE) data-check
 
-data-clean-check:
-	python3 scripts/clean_check.py
-
-check: clean-check
+data-check:
 	cd backend && uv run --locked --no-sync python -m app.tools.validate_data
 
 preflight:
