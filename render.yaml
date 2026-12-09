@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: surge-ai-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /readyz
+    autoDeploy: true
+    maxShutdownDelaySeconds: 30
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: BOUND_GRAPH
+        value: "true"
+      - key: DATABASE_PATH
+        value: /tmp/surgeai.sqlite
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3.8-27b
+      - key: COMMAND_CODE_API_KEY
+        sync: false
+      - key: COMMAND_CODE_MODEL
+        value: deepseek/deepseek-v4.1-flash
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

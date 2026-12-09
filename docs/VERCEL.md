@@ -18,13 +18,15 @@ The frontend already reads `VITE_API_BASE_URL`; no source edit is needed.
 
 ## 1. Deploy the API first
 
-Follow [deployment](DEPLOYMENT.md) for Cloud Run (or run the same image on Render/Fly). Set the public origins on the API:
+The shortest path is [Render](RENDER.md): apply the included `render.yaml`, add provider secrets, and copy the Render URL. Cloud Run and Fly.io work the same way with [the deployment guide](DEPLOYMENT.md). Set the public origins on the API:
 
 ```text
 APP_ENV=production
 CORS_ORIGINS=https://<project>.vercel.app
 CORS_ORIGIN_REGEX=https://.*\.vercel\.app      # optional: preview deployments
 ```
+
+On Render these are service environment variables; changing them triggers a redeploy.
 
 `CORS_ORIGIN_REGEX` is optional. Use the exact production origin only if you do not want preview URLs to call the API. Provider keys remain on the API host; they are never shipped to Vercel.
 
@@ -50,7 +52,7 @@ Vercel → Project → Settings → Environment Variables:
 
 | Name | Value | Environments |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `https://<api-host>` | Production, Preview, Development |
+| `VITE_API_BASE_URL` | `https://<service>.onrender.com` (or your API host) | Production, Preview, Development |
 
 No trailing slash. Vite inlines this at build time, so redeploy after changing it.
 

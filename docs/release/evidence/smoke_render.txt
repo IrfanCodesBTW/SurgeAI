@@ -1,0 +1,17 @@
+# Render-like production container smoke
+# image: surge-ai:render (Dockerfile at commit d88b2e5)
+# PORT=10000 APP_ENV=production DATABASE_PATH=/tmp/surgeai.sqlite
+# CORS_ORIGINS=https://demo.vercel.app CORS_ORIGIN_REGEX=https://.*\.vercel\.app
+# uid: uid=10001(appuser) gid=999(appuser) groups=999(appuser)
+
+PASS readyz http://127.0.0.1:10000/readyz
+PASS index served
+PASS state schema
+PASS start S2 offline_sim run=4d477a92-f6c7-4018-90d9-951a954b99d3
+PASS flood created a hazard and an active route
+PASS decisions recorded: 9
+PASS SSE stream emitted an event
+PASS replay is provider-free
+PASS replay rejects mutations with 409
+PASS container runs as uid 10001
+SMOKE PASS

@@ -125,7 +125,7 @@ Do not store a service-account JSON key in GitHub. Create a workload identity po
 
 ## Vercel frontend (split deploy)
 
-Vercel can host the compiled dashboard but not this API: the simulation worker, long-lived SSE and SQLite need a long-running instance. Deploy the API here or on Render/Fly, set `CORS_ORIGINS` to the Vercel origin, and set `VITE_API_BASE_URL` on Vercel. Full steps, preview-origin handling and local verification: [Vercel deployment](VERCEL.md).
+Vercel can host the compiled dashboard but not this API: the simulation worker, long-lived SSE and SQLite need a long-running instance. [Render](RENDER.md) is the shortest API path (included `render.yaml`); Cloud Run and Fly work with the image above. Set `CORS_ORIGINS` to the Vercel origin and `VITE_API_BASE_URL` on Vercel. Full steps, preview-origin handling and local verification: [Vercel deployment](VERCEL.md).
 
 ## Docker Compose (secondary target)
 
