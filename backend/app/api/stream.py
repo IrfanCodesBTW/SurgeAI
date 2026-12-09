@@ -21,7 +21,7 @@ async def event_stream(
     cursor = after_seq
     if last_event_id:
         try:
-            cursor = max(cursor, int(last_event_id))
+            cursor = int(last_event_id)
         except ValueError:
             yield 'event: snapshot_required\ndata: {"reason":"gap"}\n\n'
             return
@@ -42,6 +42,9 @@ async def event_stream(
     last_heartbeat = time.monotonic()
     while True:
         if await request.is_disconnected():
+            return
+        if store.get_active_run_id() != run_id:
+            yield 'event: snapshot_required\ndata: {"reason":"run_changed"}\n\n'
             return
         events = store.list_events(run_id, cursor, limit=500)
         for event in events:

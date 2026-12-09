@@ -124,8 +124,6 @@ def projection(
             continue
         if order.status not in {"placed", "dispatched"}:
             continue
-        if order.status == "placed" and order.total_paise > 5_000_000 and order.revision == 0:
-            continue
         if not order.vehicle_id:
             continue
         vehicle = state.vehicles[order.vehicle_id]

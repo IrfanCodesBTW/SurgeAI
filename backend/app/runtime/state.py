@@ -43,6 +43,7 @@ class WorldState(BaseModel):
     depart_at: dict[str, int] = Field(default_factory=dict)
     movement_progress: dict[str, dict[str, int]] = Field(default_factory=dict)
     milestone_paused: list[int] = Field(default_factory=list)
+    auto_pause_at_ms: int | None = None
     script_actions_done: list[str] = Field(default_factory=list)
     previous_route_by_order: dict[str, list[EdgeRef]] = Field(default_factory=dict)
     aliases: dict[str, str] = Field(default_factory=dict)

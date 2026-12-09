@@ -31,4 +31,5 @@ class Settings(BaseSettings):
     replan_debounce_sim_ms: Annotated[int, Field(ge=0)] = 1_000
     replan_min_gain: Annotated[float, Field(ge=0, le=1)] = 0.05
     replay: bool = False
+    bound_graph: bool = True
     database_path: Path = PROJECT_ROOT / "data" / "reliefswarm.sqlite"

@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.domain import EdgeRef
 from app.models.enums import RunMode, SimSpeed, Sku
@@ -10,6 +10,17 @@ from app.models.enums import RunMode, SimSpeed, Sku
 
 class CommandModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+    @field_validator("edge", "edges", check_fields=False)
+    @classmethod
+    def validate_edge_keys(cls, value: EdgeRef | list[EdgeRef] | None):
+        if value is None:
+            return value
+        edges = value if isinstance(value, list) else [value]
+        for edge in edges:
+            if len(edge) != 3 or edge[2] < 0:
+                raise ValueError("edge key must be a nonnegative integer")
+        return value
 
 
 class ScenarioStartCommand(CommandModel):
@@ -36,7 +47,7 @@ class StockoutCommand(CommandModel):
     run_id: str = Field(min_length=1)
     supplier_id: str = Field(min_length=1)
     sku: Sku
-    available_quantity: Annotated[int, Field(strict=True)] = 0
+    available_quantity: Annotated[int, Field(strict=True, ge=0)] = 0
 
 
 class BreakdownCommand(CommandModel):

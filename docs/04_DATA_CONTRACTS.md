@@ -35,7 +35,7 @@ An ID suffixed `_id` uses the identifier type of the referenced model. Fields ar
 | Route | `route_id`, `request_id`, `vehicle_id`, `start_node` and `end_node`, `edges`, `distance_m`, `eta_ms`, `risk_ms`, `graph_revision`, `status` (`active`, `invalidated`, `completed`) | Open bypass `[[101,104,1]]` |
 | Route result | `request_id`, `vehicle_id`, `route` (nullable), `reason` (nullable `NO_SAFE_ROUTE`), `graph_revision` | `route=null`, `reason=NO_SAFE_ROUTE` |
 | Plan | `plan_id`, `revision`, `graph_revision`, `assignments` as order/vehicle/route ID triplets, `unassigned_order_ids`, `objective` (exact rational numerator and denominator) | Revision 2 with bypass assignment |
-| Decision | `decision_id`, `run_id`, `sim_time_ms`, `agent`, `action`, `inputs_summary`, `rationale`, `alternatives_considered` (string list), `outcome`, `source`, `provider` (nullable), `model_id` (nullable), `causation_id` (nullable) | Route agent, source llm, command_code |
+| Decision | `decision_id`, `seq` (committed event cursor), `run_id`, `sim_time_ms`, `agent`, `action`, `inputs_summary`, `rationale`, `alternatives_considered` (string list), `outcome`, `source`, `provider` (nullable), `model_id` (nullable), `causation_id` (nullable) | Route agent, source llm, command_code |
 | Run | `run_id`, `scenario_id`, `mode`, `seed`, `graph_id`, `sim_time_ms`, `speed`, `status` (`paused`, `running`, `completed`), `last_seq` | S2, live_gemini, running |
 | Command receipt | `run_id`, `accepted_seq`, `event_id` | The event committed by a command |
 | Metrics | Run-scoped snapshot and comparison counts, percentage, ETA and diagnostics per [metrics](09_METRICS.md) | Null ETA for infeasible comparison |
@@ -88,6 +88,8 @@ An ID suffixed `_id` uses the identifier type of the referenced model. Fields ar
 | ApprovalRequested | `order_id, total_paise, threshold_paise` |
 | OrderApproved | `order_id, revision` |
 | OrderRejected | `order_id, revision` |
+| OrderCancelled | `order_id, reason, revision` |
+| CargoTransferred | `order_id, from_vehicle_id, to_vehicle_id, items, node_id, revision` |
 | ArrivalReached | `order_id, vehicle_id, stop` (pickup/dropoff) |
 | DeliveryHeld | `order_id, vehicle_id` (nullable), `reason, revision` |
 | DeliveryCompleted | `order_id, vehicle_id, camp_id, items` |

@@ -14,6 +14,7 @@ def settings(tmp_path: Path) -> Settings:
         database_path=tmp_path / "reliefswarm.sqlite",
         command_code_api_key=None,
         google_api_key=None,
+        bound_graph=False,
     )
 
 

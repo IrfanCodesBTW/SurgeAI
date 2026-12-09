@@ -1,3 +1,5 @@
+import pytest
+
 from app.models.commands import (
     DemandCommand,
     FloodRoadCommand,
@@ -5,6 +7,7 @@ from app.models.commands import (
     ScenarioStartCommand,
 )
 from app.runtime.engine import Engine
+from app.runtime.errors import ApiError
 from app.runtime.metrics import current_metrics
 
 
@@ -165,7 +168,37 @@ def test_s2_medical_order_requires_approval_and_dispatches_once(engine: Engine) 
     assert state is not None
     assert state.orders[order.order_id].status == "delivered"
     assert state.camps["C02"].delivered["medical_kits"] == 60
+    with pytest.raises(ApiError, match="not pending"):
+        engine.approve_order(run_id, order.order_id)
+
+
+def test_rejected_high_value_order_releases_unpicked_stock(engine: Engine) -> None:
+    run_id = _start(engine, "S2")
+    _advance(engine, run_id, 10)
+    engine.flood(FloodRoadCommand(run_id=run_id, edge=(2, 3, 0)))
+    engine.play(RunCommand(run_id=run_id))
+    _advance(engine, run_id, 20)
+    engine.new_demand(
+        DemandCommand(run_id=run_id, camp_id="C02", sku="medical_kits", quantity=60)
+    )
+    state = engine.get_state(run_id)
+    assert state is not None
+    pending = [order for order in state.orders.values() if order.status == "pending_approval"]
+    order = pending[0]
+    engine.reject_order(run_id, order.order_id)
+    state = engine.get_state(run_id)
+    assert state is not None
+    assert state.orders[order.order_id].status == "rejected"
+    assert state.suppliers["S02"].reserved["medical_kits"] == 0
+    assert state.vehicles["V02"].status == "available"
+    with pytest.raises(ApiError, match="not pending"):
+        engine.reject_order(run_id, order.order_id)
+
+
+def test_seed_zero_is_preserved(engine: Engine) -> None:
+    result = engine.start("S1", ScenarioStartCommand(mode="offline_sim", seed=0))
+    assert result.state.run.seed == 0
 
 
 def test_offline_mode_and_missing_live_credentials(engine: Engine) -> None:
-    assert engine.available_modes() == ["offline_sim"]
+    assert engine.available_modes() == ["offline_sim", "replay"]

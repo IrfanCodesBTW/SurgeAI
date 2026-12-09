@@ -1,5 +1,7 @@
 # Phase 1 verification
 
+> **Historical correction (2026-12-09):** the `c2d2645` Phase 1 commit did not include the then-uncommitted `backend/app/main.py`, so that exact checkpoint could not import `app.main` despite the health-test claim. The runnable API was committed in Phase 5 (`2cf3419`) without rewriting history. The 27-test integration output below was captured in the working tree before the phase split; the Phase 1 commit itself carried only the data/scaffold tests. Later phase reports retain their own evidence.
+
 The checkpoint establishes the pinned local toolchain, attributed offline inputs, seed data, and a runnable scaffold. Phase 1 data and software checks pass. The required live provider gate is **open**, not passed: both credential values are empty on this machine and the optional ADK download timed out.
 
 ## Environment

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import (
+    SKUS,
     DecisionSource,
     EdgeStatus,
     HazardSource,
@@ -27,7 +28,18 @@ from app.models.enums import (
 Quantity = Annotated[int, Field(strict=True, ge=0)]
 EdgeRef = tuple[int, int, int]
 Point = tuple[float, float]
-Items = dict[str, Quantity]
+
+
+def _validate_items(value: dict[str, int]) -> dict[str, int]:
+    unknown = set(value) - set(SKUS)
+    if unknown:
+        raise ValueError(f"unknown SKU keys: {sorted(unknown)}")
+    if any(quantity < 0 for quantity in value.values()):
+        raise ValueError("item quantities must be nonnegative")
+    return value
+
+
+Items = Annotated[dict[str, Quantity], AfterValidator(_validate_items)]
 
 
 class DomainModel(BaseModel):

@@ -111,6 +111,14 @@ def make_router(engine: Engine, store: Store) -> APIRouter:
         after_seq: int = Query(default=0, ge=0),
         last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
     ) -> StreamingResponse:
+        if last_event_id is not None:
+            try:
+                if int(last_event_id) < 0:
+                    raise ValueError
+            except ValueError as error:
+                raise ApiError(
+                    "INVALID_CURSOR", "Last-Event-ID must be a nonnegative integer.", status=400
+                ) from error
         return StreamingResponse(
             event_stream(request, store, run_id, after_seq, last_event_id),
             media_type="text/event-stream",

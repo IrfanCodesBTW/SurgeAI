@@ -13,9 +13,38 @@ def _client(tmp_path: Path) -> TestClient:
                 database_path=tmp_path / "api.sqlite",
                 command_code_api_key=None,
                 google_api_key=None,
+                bound_graph=False,
             )
         )
     )
+
+
+def test_empty_state_matches_contract_shape(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        state = client.get("/state").json()
+        assert state["run_id"] is None
+        assert state["last_seq"] == 0
+        assert state["available_modes"] == ["offline_sim", "replay"]
+        assert state["vehicles"] == []
+        assert state["approval_threshold_paise"] == 5_000_000
+
+
+def test_unknown_scenario_and_bad_cursor_are_structured_errors(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        unknown = client.post(
+            "/scenarios/NOPE/start",
+            json={"mode": "offline_sim"},
+            headers={"Idempotency-Key": "nope"},
+        )
+        assert unknown.status_code == 404
+        assert unknown.json()["error"]["code"] == "UNKNOWN_SCENARIO"
+        bad = client.get(
+            "/stream",
+            params={"run_id": "missing", "after_seq": 0},
+            headers={"Last-Event-ID": "not-an-int"},
+        )
+        assert bad.status_code == 400
+        assert bad.json()["error"]["code"] == "INVALID_CURSOR"
 
 
 def test_start_state_metrics_and_decisions(tmp_path: Path) -> None:
@@ -56,6 +85,23 @@ def test_idempotent_retry_and_conflict(tmp_path: Path) -> None:
         )
         assert conflict.status_code == 409
         assert conflict.json()["error"]["code"] == "IDEMPOTENCY_CONFLICT"
+
+
+def test_invalid_edge_key_is_rejected(tmp_path: Path) -> None:
+    with _client(tmp_path) as client:
+        response = client.post(
+            "/scenarios/S2/start",
+            json={"mode": "offline_sim"},
+            headers={"Idempotency-Key": "edge-start"},
+        )
+        run_id = response.json()["run_id"]
+        invalid = client.post(
+            "/events/flood-road",
+            json={"run_id": run_id, "edge": [2, 3, -1]},
+            headers={"Idempotency-Key": "bad-edge"},
+        )
+        assert invalid.status_code == 422
+        assert invalid.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_missing_idempotency_key_returns_contract_error(tmp_path: Path) -> None:

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from app.config import PROJECT_ROOT
 from app.models.domain import (
     Assignment,
     Camp,
@@ -254,6 +256,96 @@ def build_state(run_id: str, scenario_id: str, mode: str, seed: int = DEFAULT_SE
     else:
         raise ValueError(f"unknown scenario {scenario_id}")
 
+    if scenario_id == "S2":
+        state.auto_pause_at_ms = MILESTONE_SIM_MS
+    return state
+
+
+def build_bound_s2_state(
+    run_id: str, mode: str, seed: int, graph: GraphSnapshot
+) -> WorldState:
+    """Build the judged S2 over the pinned Hyderabad graph and its manifest binding."""
+
+    state = WorldState(
+        run=Run(
+            run_id=run_id,
+            scenario_id="S2",
+            mode=mode,  # type: ignore[arg-type]
+            seed=seed,
+            graph_id=graph.graph_id,
+            sim_time_ms=0,
+            speed=1,
+            status="paused",
+        )
+    )
+    state.suppliers = {
+        "S01": _supplier("S01", 2854765718, water=0, food=10, blankets=6),
+        "S02": _supplier("S02", 2852277993, water=100, kits=60, food=20, blankets=8),
+        "S03": _supplier("S03", 2854813662, food=15, blankets=10),
+        "S04": _supplier("S04", 1277837913, blankets=5),
+    }
+    state.camps = {
+        "C01": _camp("C01", 4254130609, 120, 1, _items(drinking_water=100)),
+        "C02": _camp("C02", 306599556, 100, 3, {}),
+        "C03": _camp("C03", 2852574394, 60, 2, {}),
+        "C04": _camp("C04", 11568664546, 40, 2, {}),
+        "C05": _camp("C05", 11481854503, 20, 3, {}),
+    }
+    state.vehicles = {
+        "V01": _vehicle("V01", 2854765718, cargo={"drinking_water": 100}),
+        "V02": _vehicle("V02", 2852277993, kits=60),
+        "V03": _vehicle("V03", 2854813662),
+        "V04": _vehicle("V04", 1277837913),
+        "V05": _vehicle("V05", 11563364101),
+        "V06": _vehicle("V06", 4254130609),
+    }
+    manifest = json.loads((PROJECT_ROOT / "data/graph/manifest.json").read_text())
+    s2 = manifest["s2"]
+    approach_edges = tuple(tuple(edge) for edge in s2["approach"]["edges"])
+    baseline_edges = tuple(tuple(edge) for edge in s2["baseline"]["edges"])
+    full_edges = approach_edges + baseline_edges
+    distance, eta, risk = graph.path_cost(full_edges)
+    order = Order(
+        order_id=stable_id(run_id, "O01"),
+        camp_id="C01",
+        supplier_id="S01",
+        vehicle_id="V01",
+        reservation_id=stable_id(run_id, "reservation:O01"),
+        items=_items(drinking_water=100),
+        total_paise=100_000,
+        status="dispatched",
+    )
+    state.orders[order.order_id] = order
+    state.aliases["O01"] = order.order_id
+    state.reservations[order.reservation_id] = Reservation(
+        reservation_id=order.reservation_id,
+        order_id=order.order_id,
+        supplier_id="S01",
+        items=order.items,
+        status="consumed",
+    )
+    route = Route(
+        route_id=stable_id(run_id, "R01"),
+        request_id=stable_id(run_id, "request:R01"),
+        vehicle_id="V01",
+        start_node=full_edges[0][0],
+        end_node=full_edges[-1][1],
+        edges=list(full_edges),
+        distance_m=distance,
+        eta_ms=eta,
+        risk_ms=risk,
+        graph_revision=0,
+    )
+    state.routes[route.route_id] = route
+    state.aliases["R01"] = route.route_id
+    state.vehicles["V01"].route_id = route.route_id
+    state.vehicles["V01"].order_id = order.order_id
+    state.vehicles["V01"].status = "en_route"
+    state.depart_at["V01"] = 0
+    _plan(state, order, state.vehicles["V01"], route)
+    state.orders_created = 1
+    _, pause_ms, _ = graph.path_cost(approach_edges)
+    state.auto_pause_at_ms = pause_ms
     return state
 
 

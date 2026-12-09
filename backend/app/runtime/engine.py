@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from time import monotonic
@@ -49,13 +50,13 @@ from app.runtime.state import WorldState
 from app.sim.movement import advance_vehicle
 from app.sim.scenarios import (
     DEFAULT_SEED,
-    THRESHOLD_PAISE,
+    build_bound_s2_state,
     build_state,
     new_run_id,
     scenario_definition,
     stable_id,
 )
-from app.tools.graph import GraphSnapshot
+from app.tools.graph import GraphSnapshot, load_graphml
 
 
 @dataclass
@@ -71,6 +72,16 @@ class Engine:
         self.narrator = Narrator(settings)
         self.agents: AgentSet = build_agents(self.narrator)
         register_default_graphs()
+        self.bound_closure_edges: set[EdgeRef] = set()
+        if settings.bound_graph:
+            graph_path = PROJECT_ROOT / "data/graph/hyderabad-musi.graphml"
+            GRAPHS["hyderabad-musi-v1"] = load_graphml(
+                graph_path, graph_id="hyderabad-musi-v1"
+            )
+            manifest = json.loads((PROJECT_ROOT / "data/graph/manifest.json").read_text())
+            self.bound_closure_edges = {
+                tuple(edge) for edge in manifest["s2"]["closure_edges"]
+            }
         self._load_weather()
 
     def _load_weather(self) -> None:
@@ -232,7 +243,12 @@ class Engine:
         return envelopes
 
     def start(self, scenario_id: str, command: ScenarioStartCommand) -> ActionResult:
-        definition = scenario_definition(scenario_id)
+        try:
+            definition = scenario_definition(scenario_id)
+        except ValueError as error:
+            raise ApiError(
+                "UNKNOWN_SCENARIO", f"Unknown scenario {scenario_id}.", status=404
+            ) from error
         if command.mode not in self.available_modes():
             raise ApiError(
                 "MODE_UNAVAILABLE",
@@ -240,8 +256,27 @@ class Engine:
                 status=503,
                 details={"mode": command.mode},
             )
+        if command.mode == "replay":
+            from app.sim.replay import validate_recording
+
+            try:
+                validate_recording(
+                    PROJECT_ROOT / "data/replay" / f"{definition.scenario_id}.jsonl"
+                )
+            except ValueError as error:
+                raise ApiError(
+                    "MODE_UNAVAILABLE",
+                    f"Replay artifact is invalid: {error}",
+                    status=503,
+                ) from error
         run_id = new_run_id()
-        state = build_state(run_id, definition.scenario_id, command.mode, command.seed or DEFAULT_SEED)
+        seed = command.seed if command.seed is not None else DEFAULT_SEED
+        if self.settings.bound_graph and definition.scenario_id == "S2":
+            state = build_bound_s2_state(
+                run_id, command.mode, seed, GRAPHS["hyderabad-musi-v1"]
+            )
+        else:
+            state = build_state(run_id, definition.scenario_id, command.mode, seed)
         state.weather = self._observation(0)
         graph = self._graph(state)
         pending: list[dict[str, Any]] = [
@@ -337,7 +372,7 @@ class Engine:
                     {
                         "order_id": first_order.order_id,
                         "total_paise": first_order.total_paise,
-                        "threshold_paise": THRESHOLD_PAISE,
+                        "threshold_paise": self.settings.approval_threshold_paise,
                     },
                 )
             )
@@ -440,7 +475,6 @@ class Engine:
     def speed(self, command: SpeedCommand) -> ActionResult:
         with self.store.locked():
             state = self._require_run(self.store.load_state(command.run_id), command.run_id)
-            self._require_interactive(state)
             state.run.speed = command.speed
             pending = [
                 self._event(
@@ -484,13 +518,23 @@ class Engine:
             if state is None or state.status != "running":
                 return
             graph = self._graph(state)
-            state.run.sim_time_ms += 1000
+            target_time = state.sim_time_ms + 1000
+            pause_now = False
+            if (
+                state.auto_pause_at_ms is not None
+                and state.sim_time_ms < state.auto_pause_at_ms <= target_time
+                and state.auto_pause_at_ms not in state.milestone_paused
+            ):
+                target_time = state.auto_pause_at_ms
+                pause_now = True
+            delta_ms = target_time - state.sim_time_ms
+            state.run.sim_time_ms = target_time
             state.weather = self._observation(state.sim_time_ms)
-            pending = [self._event("SimulationTick", {"delta_sim_ms": 1000})]
+            pending = [self._event("SimulationTick", {"delta_sim_ms": delta_ms})]
             for vehicle in list(state.vehicles.values()):
                 if vehicle.status != "en_route":
                     continue
-                result = advance_vehicle(state, graph, vehicle, 1000)
+                result = advance_vehicle(state, graph, vehicle, delta_ms)
                 vehicle.revision += 1
                 if result.moved:
                     pending.append(
@@ -510,13 +554,9 @@ class Engine:
                 elif result.blocked_edge:
                     self._hold_for_blocked_edge(state, pending, vehicle, result.blocked_edge)
             self._apply_script(state, graph, pending)
-            if (
-                state.run.scenario_id == "S2"
-                and state.sim_time_ms == 10_000
-                and 10_000 not in state.milestone_paused
-            ):
+            if pause_now:
                 state.run.status = "paused"
-                state.milestone_paused.append(10_000)
+                state.milestone_paused.append(target_time)
                 pending.append(
                     self._event(
                         "SimControlChanged",
@@ -866,7 +906,11 @@ class Engine:
             reservation_id=reservation_id,
             items=items,  # type: ignore[arg-type]
             total_paise=total,
-            status="pending_approval" if total > THRESHOLD_PAISE else "dispatched",
+            status=(
+                "pending_approval"
+                if total > self.settings.approval_threshold_paise
+                else "dispatched"
+            ),
         )
         state.orders[order_id] = order
         state.aliases[alias] = order_id
@@ -953,7 +997,7 @@ class Engine:
                     {
                         "order_id": order_id,
                         "total_paise": total,
-                        "threshold_paise": THRESHOLD_PAISE,
+                        "threshold_paise": self.settings.approval_threshold_paise,
                     },
                 )
             )
@@ -1128,6 +1172,16 @@ class Engine:
                     raise ApiError("UNKNOWN_EDGE", f"Unknown edge {list(edge)}.", status=404)
                 if edge in state.closed_edges:
                     raise ApiError("ROAD_ALREADY_BLOCKED", "That directed edge is already blocked.")
+            if (
+                state.run.graph_id == "hyderabad-musi-v1"
+                and self.bound_closure_edges.intersection(unique)
+            ):
+                unique = sorted(self.bound_closure_edges | set(unique))
+                for edge in unique:
+                    if edge in state.closed_edges:
+                        raise ApiError(
+                            "ROAD_ALREADY_BLOCKED", "That directed edge is already blocked."
+                        )
             pending: list[dict[str, Any]] = [
                 self._event(
                     "FloodRoadRequested", {"edge": list(unique[0]), "source": "operator"}
@@ -1792,10 +1846,24 @@ class Engine:
         return graph.shortest_path(route.start_node, route.end_node) is None
 
     def snapshot_projection(self, state: WorldState | None) -> dict[str, Any]:
-        if state is None:
-            return {}
+        from app.models.domain import ProviderReadiness
         from app.models.responses import StateProjection
 
+        if state is None:
+            return StateProjection(
+                provider_readiness=ProviderReadiness(
+                    command_code=self.settings.command_code_api_key is not None,
+                    gemini=self.settings.google_api_key is not None,
+                ),
+                available_modes=self.available_modes(),
+                approval_threshold_paise=self.settings.approval_threshold_paise,
+            ).model_dump(mode="json")
+
+        graph_label = (
+            "cached OpenStreetMap snapshot"
+            if state.run.graph_id == "hyderabad-musi-v1"
+            else "synthetic scenario graph"
+        )
         return StateProjection(
             run_id=state.run_id,
             last_seq=state.run.last_seq,
@@ -1815,19 +1883,18 @@ class Engine:
             reservations=[r.model_dump(mode="json") for r in state.reservations.values()],
             weather=state.weather.model_dump(mode="json") if state.weather else None,
             provenance={
-                "graph": "cached OpenStreetMap snapshot",
+                "graph": graph_label,
+                "graph_id": state.run.graph_id,
                 "weather": state.weather.source if state.weather else "unavailable",
                 "hazards": "simulated",
                 "entities": "simulated",
             },
-            provider_readiness=__import__(
-                "app.models.domain", fromlist=["ProviderReadiness"]
-            ).ProviderReadiness(
+            provider_readiness=ProviderReadiness(
                 command_code=self.settings.command_code_api_key is not None,
                 gemini=self.settings.google_api_key is not None,
             ),
             available_modes=self.available_modes(),
-            approval_threshold_paise=THRESHOLD_PAISE,
+            approval_threshold_paise=self.settings.approval_threshold_paise,
         ).model_dump(mode="json")
 
     def metrics_payload(self, run_id: str) -> dict[str, Any]:

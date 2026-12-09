@@ -32,6 +32,7 @@ def _live_settings(tmp_path: Path) -> Settings:
         database_path=tmp_path / "agents.sqlite",
         command_code_api_key=SecretStr("test-key"),
         google_api_key=None,
+        bound_graph=False,
     )
 
 
