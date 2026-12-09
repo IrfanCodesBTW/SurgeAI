@@ -1,10 +1,25 @@
 # ReliefSwarm
 
-A college demo for coordinating flood relief across a simulated fleet and regional suppliers near Hyderabad. The five agents, routing and simulation behavior are specified in the [build plan](docs/10_BUILD_PLAN.md).
+ReliefSwarm is a college flood-logistics demo for coordinating simulated relief deliveries across a supplier network near Hyderabad. Five role agents share typed events, exclude exact blocked directed road edges from routes, and expose the reasoning behind each plan. The judged hero scenario closes a real Musi bridge binding and commits a verified detour.
 
-## Local development
+Road topology and weather are attributed inputs. Suppliers, camps, vehicles, fleets, and demonstrated hazards are simulated. Injected closures are scenario events, not observed road conditions.
 
-Requires Python 3.12 through uv and a Node release supported by the frontend manifests.
+## What is implemented
+
+- FastAPI API with idempotent commands, authoritative state snapshots, decisions, metrics, local road geometry, and durable SSE.
+- SQLite state/journal with a global event cursor, command receipts, decisions, an active-run pointer, and atomic state + event commits.
+- Deterministic S1–S5 scenarios using integer simulation milliseconds, exact keyed edges, stock reservations, capacity checks, approval gating, and committed delivery effects.
+- A bound S2 over the cached Hyderabad graph: the truck pauses at the bridge approach, the selected closure blocks the full directed bridge group, and routing commits the manifest detour.
+- Hazard, Fleet, Supplier, Route, and Dispatcher roles with bounded live explanation through ADK. Command Code DeepSeek is the primary live provider; direct Gemini is the judging provider. Failed/invalid model output is labeled fallback and cannot change a validated decision.
+- React, TypeScript, Tailwind, and Leaflet dashboard with a local vector map, keyed road picker, flood control, decision feed, approval panel, scorecard, provenance, replay policy, and reconnect recovery.
+- JSONL recording for the bound S2 and a replay mode that validates the recording, makes no provider calls, and blocks state-changing controls.
+
+## Requirements
+
+- Python 3.12 through [uv](https://docs.astral.sh/uv/)
+- Node 22.12 or newer with npm
+
+## Local setup
 
 ```sh
 make setup
@@ -12,8 +27,64 @@ make check
 make dev
 ```
 
-The developer shell opens at http://127.0.0.1:5173. The local API health route is http://127.0.0.1:8000/healthz. Phase 1 provides the scaffold and input checks. The simulation and judge dashboard are later phases.
+`make setup` installs the offline application dependencies and frontend lockfile. The optional live provider stack is separate:
 
-For a live model preflight, copy `.env.example` to `.env` if it does not already exist and set `COMMAND_CODE_API_KEY` and `GOOGLE_API_KEY` locally. Set `GEMINI_MODEL` if your project uses a specific supported Gemini model. Run `make preflight` to check the same structured response through ADK for both providers. The command reports model, status, elapsed time and package versions without printing the credentials or provider responses.
+```sh
+make setup-live
+```
 
-See [API requirements](ReliefSwarm%20Research%20and%20API%20Requirements.md) and the [Phase 1 report](docs/reports/phase_1.md) for the input sources, validation output, and pending work.
+The dashboard runs at http://127.0.0.1:5173 and proxies root API paths to http://127.0.0.1:8000. `make demo` starts the API/dashboard and attempts to open the dashboard.
+
+## Live providers
+
+Copy `.env.example` to `.env` and set `COMMAND_CODE_API_KEY` and `GOOGLE_API_KEY` locally. Never put credentials in Vite variables or commit `.env`.
+
+```sh
+make preflight
+```
+
+The preflight uses the same ADK workflow with Command Code DeepSeek and direct Gemini, validates the structured response, and reports only safe metadata. The live gate is only passed by an actual authenticated call; this checkout currently has no provider credentials, so live modes are correctly shown as unavailable.
+
+## Modes
+
+| Mode | Behavior |
+| --- | --- |
+| `live_deepseek` | Primary DeepSeek V4.1 Flash narration through Command Code ADK/LiteLLM |
+| `live_gemini` | Direct Google Gemini narration through the same ADK workflow |
+| `offline_sim` | Fully interactive deterministic simulation with local data and no external calls |
+| `replay` | Validated local recording with playback controls and state mutations disabled |
+
+## Demo flow
+
+1. Start `S2 · Flood the bridge` in offline or an available live mode.
+2. Play to the bridge-approach milestone.
+3. Select the bridge edge and use **Flood this road**.
+4. Inspect the blocked group, previous route, replacement route, decision provenance, and before/after scorecard.
+5. Resume the truck, then add medical demand after delivery to exercise the ₹50,000 approval gate.
+6. Approve or reject the pending order and inspect the stock/dispatch result.
+7. Repeat with the other live mode, or record/replay the deterministic S2.
+
+## Verification
+
+```sh
+make check
+make record
+```
+
+`make check` runs the uv lock check, Ruff, mypy, backend tests, frontend type check/tests, production build, and offline data validation. Current backend tests cover S1–S5, the bound S2 detour, approvals, idempotency, SSE, routing, fallback provenance, and data integrity. Frontend tests cover reducers, SSE, permissions, formatting, roads, badges, API contract, and approval behavior.
+
+## Documents
+
+- [Build plan](docs/10_BUILD_PLAN.md)
+- [Architecture](docs/02_ARCHITECTURE.md)
+- [API](docs/05_API_SPEC.md)
+- [UI](docs/07_UI_SPEC.md)
+- [Scenarios](docs/06_SCENARIOS.md)
+- [Verification plan](docs/08_TEST_PLAN.md)
+- [Phase reports](docs/reports)
+- [Git workflow](docs/GIT_WORKFLOW.md)
+- [API research and requirements](ReliefSwarm%20Research%20and%20API%20Requirements.md)
+
+## Limits
+
+Real supplier, payment, dispatch, mobile, authentication, and official incident feeds are outside this demonstration. The real graph contains mapped directions and assumed profile speeds; turn restrictions, clearance, traffic, and flood depth are not verified. The real graph has no parallel key pair, so the key-0/key-1 reroute proof lives in the synthetic acceptance fixture; the bound S2 uses the four-edge bridge group and manifest detour.
