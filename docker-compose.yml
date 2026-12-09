@@ -1,0 +1,16 @@
+services:
+  reliefswarm:
+    build:
+      context: .
+    image: reliefswarm:local
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/state/reliefswarm.sqlite
+      FRONTEND_DIST: /app/frontend/dist
+      BOUND_GRAPH: "true"
+    volumes:
+      - ./data-state:/app/state
+    restart: unless-stopped

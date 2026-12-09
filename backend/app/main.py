@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import make_router
 from app.config import Settings
@@ -79,6 +81,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(make_router(engine, store))
+    frontend_dist = Path(
+        settings.frontend_dist
+        if settings.frontend_dist is not None
+        else Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    )
+    if frontend_dist.is_dir():
+        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
     return app
 
 

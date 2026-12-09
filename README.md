@@ -45,6 +45,15 @@ make preflight
 
 The preflight checks Groq, Command Code DeepSeek through ADK, and direct Gemini separately, validates the structured response, and reports only safe metadata. All three paths passed on this machine; Gemini reported `gemini-3.5-flash-lite` for the configured alias.
 
+## Production deployment
+
+```sh
+cp .env.example .env
+make deploy
+```
+
+The frontend is compiled into the FastAPI image and served same-origin at `http://127.0.0.1:8000`. SQLite persists in `data-state/`; provider keys stay in `.env`. See [deployment](docs/DEPLOYMENT.md).
+
 ## Modes
 
 | Mode | Behavior |

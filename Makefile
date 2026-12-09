@@ -1,4 +1,4 @@
-.PHONY: setup setup-live dev test check data-check preflight demo record
+.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down
 
 setup:
 	uv sync --project backend --locked
@@ -42,3 +42,9 @@ demo:
 
 record:
 	cd backend && uv run --locked --no-sync python -m app.sim.record --scenario S2 --output ../data/replay/S2.jsonl
+
+deploy:
+	sh scripts/deploy-build.sh
+
+deploy-down:
+	docker compose down

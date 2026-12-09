@@ -40,3 +40,4 @@ class Settings(BaseSettings):
     replay: bool = False
     bound_graph: bool = True
     database_path: Path = PROJECT_ROOT / "data" / "reliefswarm.sqlite"
+    frontend_dist: Path | None = None
