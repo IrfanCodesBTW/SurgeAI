@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "cd .. && uv run --project backend --locked --no-sync uvicorn app.main:app --host 127.0.0.1 --port 8000",
+        "cd .. && uv run --project backend --locked --no-sync uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000",
       url: "http://127.0.0.1:8000/readyz",
       reuseExistingServer: true,
       timeout: 180_000,
