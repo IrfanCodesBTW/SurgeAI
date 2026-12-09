@@ -9,5 +9,17 @@ export default defineConfig({
     restoreMocks: true,
     clearMocks: true,
     include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/vite-env.d.ts"],
+      thresholds: {
+        lines: 43,
+        statements: 43,
+        functions: 43,
+        branches: 40,
+      },
+    },
   },
 });

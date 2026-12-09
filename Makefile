@@ -1,4 +1,4 @@
-.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down smoke reset-state
+.PHONY: setup setup-live dev test check data-check preflight demo record deploy deploy-down smoke reset-state e2e
 
 setup:
 	uv sync --project backend --locked
@@ -15,7 +15,7 @@ dev:
 	  npm --prefix frontend run dev
 
 test:
-	cd backend && uv run --locked --no-sync pytest
+	cd backend && uv run --locked --no-sync pytest --cov=app --cov-report=term-missing --cov-fail-under=75
 	npm --prefix frontend run test
 
 check:
@@ -25,6 +25,7 @@ check:
 	$(MAKE) test
 	npm --prefix frontend run build
 	python3 scripts/check_bundle.py
+	python3 scripts/check_contrast.py
 	$(MAKE) data-check
 
 data-check:
@@ -55,3 +56,6 @@ smoke:
 
 reset-state:
 	rm -f data/surgeai.sqlite data/surgeai.sqlite-wal data/surgeai.sqlite-shm
+
+e2e:
+	npm --prefix frontend run e2e
