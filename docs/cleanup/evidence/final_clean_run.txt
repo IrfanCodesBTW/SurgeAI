@@ -1,0 +1,26 @@
+# Final clean-clone verification (2026-12-09T10:15Z)
+
+## make setup && make check
+clean-check PASS: 303 tracked files, no tracked artefacts, no unallowlisted file over 1 MB, root tidy
+All checks passed!
+======================== 65 passed, 1 warning in 6.95s =========================
+ Test Files  11 passed (11)
+      Tests  69 passed (69)
+bundle check passed: 2 chunk(s), max 350000 bytes
+python3 scripts/check_contrast.py
+
+## docker build + compose up + smoke + down
+ready
+PASS readyz http://127.0.0.1:8000/readyz
+PASS index served
+PASS state schema
+PASS start S2 offline_sim run=4f2f0230-508e-409f-a4dc-37e7c0f5f999
+PASS flood created a hazard and an active route
+PASS decisions recorded: 9
+PASS SSE stream emitted an event
+PASS replay is provider-free
+PASS replay rejects mutations with 409
+PASS container runs as uid 10001
+SMOKE PASS
+ Container surge-clean-clone-surge-ai-1 Removed 
+ Network surge-clean-clone_default Removed 
