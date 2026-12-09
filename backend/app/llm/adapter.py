@@ -121,8 +121,12 @@ class Narrator:
             groq_primary_error: Exception | None = None
             if self.settings.groq_api_key is not None:
                 try:
-                    return await self._invoke_groq_http(
-                        prompt, self.settings.groq_api_key.get_secret_value()
+                    return await self._invoke_openai_compatible(
+                        prompt,
+                        base_url=self.settings.groq_base_url,
+                        key=self.settings.groq_api_key.get_secret_value(),
+                        model_id=self.settings.groq_model,
+                        provider="groq",
                     )
                 except Exception as error:
                     groq_primary_error = error
@@ -158,17 +162,28 @@ class Narrator:
         if key is None:
             raise RuntimeError("Command Code credential is missing")
         try:
-            return await self._invoke_command_code_http(prompt, key.get_secret_value())
+            return await self._invoke_openai_compatible(
+                prompt,
+                base_url=self.settings.command_code_base_url,
+                key=key.get_secret_value(),
+                model_id=self.settings.command_code_model,
+                provider="command_code",
+            )
         except Exception:
             return await self._invoke_adk(role, prompt, "live_deepseek")
 
-    async def _invoke_groq_http(
-        self, prompt: dict[str, Any], key: str
+    async def _invoke_openai_compatible(
+        self,
+        prompt: dict[str, Any],
+        *,
+        base_url: str,
+        key: str,
+        model_id: str,
+        provider: Provider,
     ) -> tuple[str, Provider, str]:
         import httpx
 
-        model_id = self.settings.groq_model
-        url = f"{self.settings.groq_base_url.rstrip('/')}/chat/completions"
+        url = f"{base_url.rstrip('/')}/chat/completions"
         payload = {
             "model": model_id,
             "messages": [
@@ -195,42 +210,7 @@ class Narrator:
                 data = response.json()
         content = data["choices"][0]["message"]["content"]
         reported = data.get("model") or model_id
-        return _clean_json_text(str(content)), "groq", str(reported)
-
-    async def _invoke_command_code_http(
-        self, prompt: dict[str, Any], key: str
-    ) -> tuple[str, Provider, str]:
-        import httpx
-
-        model_id = self.settings.command_code_model
-        url = f"{self.settings.command_code_base_url.rstrip('/')}/chat/completions"
-        payload = {
-            "model": model_id,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "Explain only the supplied completed decision. Return JSON with "
-                        "exactly one key named summary and no other text."
-                    ),
-                },
-                {"role": "user", "content": json.dumps(prompt, separators=(",", ":"))},
-            ],
-            "temperature": 0,
-            "max_tokens": 400,
-        }
-        async with asyncio.timeout(5):
-            async with httpx.AsyncClient(timeout=4) as client:
-                response = await client.post(
-                    url,
-                    headers={"Authorization": f"Bearer {key}"},
-                    json=payload,
-                )
-                response.raise_for_status()
-                data = response.json()
-        content = data["choices"][0]["message"]["content"]
-        reported = data.get("model") or model_id
-        return _clean_json_text(str(content)), "command_code", str(reported)
+        return _clean_json_text(str(content)), provider, str(reported)
 
     async def _invoke_adk(
         self, role: Role, prompt: dict[str, Any], mode: RunMode
@@ -296,7 +276,3 @@ class Narrator:
                     reported = event.model_version
                     return text, provider, reported or model_id
         raise RuntimeError("ADK returned no final response")
-
-
-def validate_facts_json(facts: dict[str, Any]) -> str:
-    return json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

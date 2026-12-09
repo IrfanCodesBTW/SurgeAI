@@ -33,7 +33,8 @@ class Settings(BaseSettings):
     command_code_model: str = COMMAND_CODE_MODEL
     google_api_key: SecretStr | None = None
     gemini_model: str = "gemini-2.5-flash"
-    surgeai_mode: RunMode = "offline_sim"
+    app_env: Literal["development", "production"] = "development"
+    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
     approval_threshold_paise: Annotated[int, Field(ge=0)] = 5_000_000
     replan_debounce_sim_ms: Annotated[int, Field(ge=0)] = 1_000
     replan_min_gain: Annotated[float, Field(ge=0, le=1)] = 0.05
@@ -41,3 +42,11 @@ class Settings(BaseSettings):
     bound_graph: bool = True
     database_path: Path = PROJECT_ROOT / "data" / "surgeai.sqlite"
     frontend_dist: Path | None = None
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def production(self) -> bool:
+        return self.app_env == "production"
