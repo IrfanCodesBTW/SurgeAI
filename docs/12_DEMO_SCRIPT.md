@@ -1,6 +1,6 @@
 # Judge demo script
 
-Use S2 **Flood the bridge** for the main story. Demonstrate that the five specialists turn one incident into a safe route, explain the result, and hold an expensive order for a human. Primary inference uses Groq with `openai/gpt-oss-20b`; Command Code DeepSeek is the automatic secondary. The second live run uses Gemini through the same Google ADK workflow. Run both in the same dashboard, with the scenario reset between them.
+Use S2 **Flood the bridge** for the main story. Demonstrate that the five specialists turn one incident into a safe route, explain the result, and hold an expensive order for a human. Primary inference uses Groq with `qwen/qwen3.8-27b`; Command Code DeepSeek is the automatic secondary. The second live run uses Gemini through the same Google ADK workflow. Run both in the same dashboard, with the scenario reset between them.
 
 ## Preflight
 

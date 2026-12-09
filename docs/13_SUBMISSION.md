@@ -19,7 +19,7 @@ ReliefSwarm is a browser-based emergency logistics demonstrator. In a simulated 
 
 ## Architecture and stack
 
-FastAPI accepts dashboard operations and exposes snapshots and server-sent events. A Python simulation and typed event bus coordinate five role agents. Groq with `openai/gpt-oss-20b` is the primary live inference mode; Command Code DeepSeek V4.1 Flash is the automatic secondary; the course judging path uses direct Gemini through ADK. Routing and capacity decisions use local deterministic checks over an OpenStreetMap road graph processed by OSMnx and NetworkX. The React, TypeScript, Tailwind, and Leaflet dashboard renders local vectors. SQLite persists run state and the event outbox, and JSONL archives support replay.
+FastAPI accepts dashboard operations and exposes snapshots and server-sent events. A Python simulation and typed event bus coordinate five role agents. Groq with `qwen/qwen3.8-27b` is the primary live inference mode; Command Code DeepSeek V4.1 Flash is the automatic secondary; the course judging path uses direct Gemini through ADK. Routing and capacity decisions use local deterministic checks over an OpenStreetMap road graph processed by OSMnx and NetworkX. The React, TypeScript, Tailwind, and Leaflet dashboard renders local vectors. SQLite persists run state and the event outbox, and JSONL archives support replay.
 
 Attach the final architecture diagram, dependency versions, provider identifiers, and a link to [architecture](02_ARCHITECTURE.md). The development work uses Codex for core work and OpenCode for bounded tasks through Command Code. These coding tools are separate from the running platform.
 

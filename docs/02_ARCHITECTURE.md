@@ -80,7 +80,7 @@ An old route without a valid detour remains held. An already loaded truck keeps 
 
 | Profile | Model and inputs | Behavior |
 | --- | --- | --- |
-| `live_groq` | Groq `openai/gpt-oss-20b` primary, Command Code DeepSeek secondary. Local graph and live or cached weather. | Primary interactive live demo. Every decision records the provider that answered or a labeled fallback. |
+| `live_groq` | Groq `qwen/qwen3.8-27b` primary, Command Code DeepSeek secondary. Local graph and live or cached weather. | Primary interactive live demo. Every decision records the provider that answered or a labeled fallback. |
 | `live_deepseek` | Command Code DeepSeek V4.1 Flash through ADK/LiteLLM. | Secondary/comparison live run. |
 | `live_gemini` | ADK with direct Gemini API. Same seeded inputs. | Reset and repeat the bridge scenario for judging. |
 | `offline_sim` | Deterministic rules and fixture weather. Local map and graph. | Interactive commands and new decisions work with zero external calls. |

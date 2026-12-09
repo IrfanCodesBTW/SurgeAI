@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 COMMAND_CODE_BASE_URL = "https://api.commandcode.ai/provider/v1"
 COMMAND_CODE_MODEL = "deepseek/deepseek-v4.1-flash"
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_MODEL = "qwen/qwen3.8-27b"
 
 RunMode = Literal[
     "live_groq", "live_deepseek", "live_gemini", "offline_sim", "replay"

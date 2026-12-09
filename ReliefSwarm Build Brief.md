@@ -6,7 +6,7 @@ ReliefSwarm is a college demo for coordinating flood relief in a small area near
 
 - Use the supplied master prompt as the project specification. It calls for OpenStreetMap roads, live or cached weather, and simulated hazards, suppliers, camps, and vehicles. Label data sources and simulated events in the dashboard.
 - Build a Python and FastAPI backend and a React dashboard. Hazard, Fleet, Supplier, Route, and Dispatcher agents exchange typed events. Code enforces road closures, vehicle capacity, and stock limits. Groq is the primary live explanation provider; Command Code DeepSeek V4.1 Flash is the automatic secondary, with a deterministic fallback.
-- Build the primary live flood scenario around Groq GPT-OSS 20B and verify Command Code DeepSeek as the secondary path. Keep Google ADK for the Command Code and direct Gemini paths. Demonstrate the reroute, decision feed, scorecard, and manual approval for an order above the threshold. Cover the other four supplied scenarios and package the demo with offline support.
+- Build the primary live flood scenario around Groq Qwen 3.8 27B and verify Command Code DeepSeek as the secondary path. Keep Google ADK for the Command Code and direct Gemini paths. Demonstrate the reroute, decision feed, scorecard, and manual approval for an order above the threshold. Cover the other four supplied scenarios and package the demo with offline support.
 
 ## Research and spec review
 
@@ -40,7 +40,7 @@ A road closure replaces an affected route with a valid one or puts the delivery 
 
 Use the same dashboard, seeded flood scenario, ADK agent workflow, and deterministic route engine in both modes. Select one model before starting each run and reset the scenario when switching modes.
 
-- **Primary run** — Use Groq with `openai/gpt-oss-20b`. Groq explanations are attempted first; Command Code DeepSeek V4.1 Flash is the automatic secondary if Groq fails. Flood the bridge, watch the truck reroute, and show the live provider actually used.
+- **Primary run** — Use Groq with `qwen/qwen3.8-27b`. Groq explanations are attempted first; Command Code DeepSeek V4.1 Flash is the automatic secondary if Groq fails. Flood the bridge, watch the truck reroute, and show the live provider actually used.
 - **Gemini run for judging** — Select the direct Gemini API and repeat the flood event. Show a live Gemini response from the ADK agent in the decision feed, tied to the same verified route change.
 
 Label offline replay and fallback separately in the feed. Both live modes pass only when the configured model returns a real response.

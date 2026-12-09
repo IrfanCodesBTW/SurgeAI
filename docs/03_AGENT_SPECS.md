@@ -4,7 +4,7 @@
 
 The challenge asks specialized agents to coordinate through changing conditions. The master prompt proposes an event bus, deterministic routing and reservation tools, and model-assisted judgment. Use the bus to coordinate all five role owners. Keep road closure, inventory, capacity, and approval checks in code. The [flood and routing evidence](../ReliefSwarm%20Research%20and%20API%20Requirements.md#findings-that-change-the-design) also separates precipitation from passability and requires preserving the directed edge key. Confirm those boundaries with [tool, integration, and scenario tests](08_TEST_PLAN.md).
 
-The primary live provider is Groq using `openai/gpt-oss-20b`; Command Code DeepSeek V4.1 Flash is the automatic secondary. The judging run uses the same agent and tool contracts with a direct Gemini call. The [provider override](14_PROVIDER_OVERRIDE.md) records the current decision and evidence. The [provider requirements](../ReliefSwarm%20Research%20and%20API%20Requirements.md#apis-and-credentials) identify the documented adapter options. Phase 1 verifies which endpoint and structured-response features actually work with the pinned versions.
+The primary live provider is Groq using `qwen/qwen3.8-27b`; Command Code DeepSeek V4.1 Flash is the automatic secondary. The judging run uses the same agent and tool contracts with a direct Gemini call. The [provider override](14_PROVIDER_OVERRIDE.md) records the current decision and evidence. The [provider requirements](../ReliefSwarm%20Research%20and%20API%20Requirements.md#apis-and-credentials) identify the documented adapter options. Phase 1 verifies which endpoint and structured-response features actually work with the pinned versions.
 
 ## Shared execution contract
 

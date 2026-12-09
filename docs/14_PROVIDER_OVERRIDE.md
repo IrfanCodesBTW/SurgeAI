@@ -6,7 +6,7 @@ The user superseded the earlier DeepSeek-primary provider decision on 9 December
 
 | Priority | Provider | Model | Role |
 | --- | --- | --- | --- |
-| Primary | Groq OpenAI-compatible API | `openai/gpt-oss-20b` | First live explanation attempt |
+| Primary | Groq OpenAI-compatible API | `qwen/qwen3.8-27b` | First live explanation attempt |
 | Secondary | Command Code Provider API | `deepseek/deepseek-v4.1-flash` | Automatic fallback if Groq fails schema or transport |
 | Judging path | Direct Google Gemini API | configured `GEMINI_MODEL` | Same ADK workflow; remains unavailable without a Google key |
 | Recovery | Local deterministic rules | none | Offline/replay and final safe fallback |
@@ -15,9 +15,10 @@ The user superseded the earlier DeepSeek-primary provider decision on 9 December
 
 ## Observed evidence
 
-- Groq model discovery returned `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, and Qwen/allam variants for the configured account.
-- A real Groq S2 explanation run produced four schema-valid `llm` decisions, all attributed to `groq / openai/gpt-oss-20b`, with zero deterministic fallbacks.
-- A real Command Code S2 run produced four schema-valid decisions attributed to `command_code / deepseek/deepseek-v4.1-flash`.
+- Groq model discovery returned GPT-OSS 20B/120B and Qwen/allam variants for the configured account.
+- GPT-OSS 20B/120B exhausted daily token allowances or returned reasoning without usable `content`, so `qwen/qwen3.8-27b` became the primary model.
+- A real Groq S2 explanation run produced four schema-valid `llm` decisions, all attributed to `groq / qwen/qwen3.8-27b`, with zero deterministic fallbacks.
+- A separate live run exercised Command Code DeepSeek auto-fallback when Groq failed; those decisions were labeled `command_code`, not `fallback`.
 - The preflight reports Groq, Command Code, and Gemini separately. Gemini remains blocked by a missing Google credential.
 
 ## Safety boundaries
