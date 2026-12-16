@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 live = [
-    "google-adk==2.16.0",
+    "google-adk==2.16.1",
     "litellm>=1.83,<2",
     "opentelemetry-util-genai==1.3b0",
 ]
